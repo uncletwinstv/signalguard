@@ -1,0 +1,47 @@
+# GitHub 저장소의 .github/workflows/daily_scan.yml 경로에 두면
+# 매일 한국시간 08:30 / 21:30에 400종목을 자동 스캔하고,
+# 1) 텔레그램으로 매수·매도 알림을 발송하며
+# 2) docs/scan_feed.json을 자동 갱신해 아이폰 앱(PWA & SwiftUI)에 실시간 반영합니다.
+name: SignalGuard iOS Auto-Scan & Publish
+
+on:
+  schedule:
+    - cron: '30 23 * * *'  # 한국시간 오전 08:30
+    - cron: '30 12 * * *'  # 한국시간 오후 21:30
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Run 400+ Ticker Scanner & Telegram Push
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cd backend
+          python scanner.py --per-market 100 --top-k 6 --portfolio portfolio.json
+          cp scan_feed.json ../pwa_app/scan_feed.json
+
+      - name: Commit fresh scan_feed.json for iPhone App
+        run: |
+          git config user.name "SignalGuard Bot"
+          git config user.email "bot@signalguard.local"
+          git add pwa_app/scan_feed.json
+          git diff --staged --quiet || git commit -m "chore: update twice-daily scan_feed.json"
+          git push
