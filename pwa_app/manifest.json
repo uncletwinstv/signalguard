@@ -1,0 +1,18 @@
+{
+  "name": "SignalGuard AI",
+  "short_name": "SignalGuard",
+  "description": "400+ 종목 자동 스캔 · 하루 2회 매수/매도 추천 투자 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

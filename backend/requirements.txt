@@ -1,0 +1,8 @@
+yfinance>=0.2.50
+pykrx>=1.0.45
+ccxt>=4.4.0
+pandas>=2.2.0
+numpy>=1.26.0
+requests>=2.32.0
+google-genai>=1.0.0
+schedule>=1.2.2

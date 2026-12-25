@@ -1,0 +1,17 @@
+[
+  {
+    "symbol": "GOOGL",
+    "name": "알파벳 Class A",
+    "avg_price": 305.0
+  },
+  {
+    "symbol": "005930.KS",
+    "name": "삼성전자",
+    "avg_price": 68500
+  },
+  {
+    "symbol": "KRW-ETH",
+    "name": "이더리움",
+    "avg_price": 4200000
+  }
+]
