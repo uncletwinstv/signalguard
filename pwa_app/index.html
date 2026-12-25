@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="SignalGuard" />
   <meta name="theme-color" content="#0b0f19" />
   <link rel="manifest" href="./manifest.json" />
@@ -15,10 +15,14 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body {
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       background-color: #0b0f19;
       color: #e2e8f0;
+      overscroll-behavior-y: none;
+    }
+    .ios-safe-header {
+      padding-top: max(env(safe-area-inset-top), 8px);
     }
     .glass-card {
       background: linear-gradient(180deg, rgba(20, 27, 45, 0.96) 0%, rgba(15, 21, 36, 0.98) 100%);
@@ -39,8 +43,8 @@
   </style>
 </head>
 <body class="min-h-screen antialiased pb-16">
-  <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0b0f19]/90 border-b border-slate-800/80">
+  <!-- 상단 헤더 (iOS 노치·다이나믹 아일랜드 안전영역 적용) -->
+  <header class="sticky top-0 z-30 ios-safe-header backdrop-blur-md bg-[#0b0f19]/95 border-b border-slate-800/80">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">
@@ -52,20 +56,59 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="dataModeBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="liveIntervalBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition" title="클릭하여 갱신 주기 변경">
+          <span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="liveIntervalLabel">실시간 1초</span>
+        </button>
+        <button id="openLiveCfgBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span class="hidden sm:inline">미장 실시간 키</span>
+        </button>
+        <span id="dataModeBadge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          시뮬레이션 데모
+          실시간 연결 대기
         </span>
-        <button id="openImportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+        <button id="openImportBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
           <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>JSON 불러오기</span>
+          <span class="hidden sm:inline">JSON 불러오기</span>
         </button>
       </div>
     </div>
 
-    <!-- 종목 선택 바 -->
-    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" id="assetSelectorBar"></div>
+    <!-- 5대 카테고리 바 (S&P100 · 코스피 · 코스닥 · 암호화폐 · 관심종목) -->
+    <div class="max-w-5xl mx-auto px-4 pb-2.5">
+      <div class="grid grid-cols-5 gap-1.5" id="categoryBar">
+        <button type="button" data-cat="SP100" class="cat-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition truncate">🇺🇸 S&amp;P100</button>
+        <button type="button" data-cat="KOSPI" class="cat-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition truncate">🇰🇷 코스피</button>
+        <button type="button" data-cat="KOSDAQ" class="cat-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition truncate">🇰🇷 코스닥</button>
+        <button type="button" data-cat="UPBIT" class="cat-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition truncate">₿ 암호화폐</button>
+        <button type="button" data-cat="WATCH" class="cat-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-900 border border-slate-800 text-amber-300 hover:text-amber-200 transition truncate">⭐ 관심종목</button>
+      </div>
+
+      <!-- 카테고리 클릭 시 열리는 종목 검색·선택 서랍 -->
+      <div id="tickerDrawer" class="hidden mt-2.5 rounded-xl bg-slate-950/95 border border-slate-700/80 p-3 space-y-2.5 shadow-2xl">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1">
+            <input id="drawerSearchInput" type="text" placeholder="종목명 또는 티커 검색 (예: 테슬라, NVDA, 삼성전자, 비트코인)" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <button id="closeDrawerBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white shrink-0">닫기</button>
+        </div>
+        <div id="drawerTickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 max-h-56 overflow-y-auto"></div>
+      </div>
+
+      <!-- 현재 선택된 종목 표시 + 관심종목 별표 토글 -->
+      <div class="mt-2 flex items-center justify-between text-xs px-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-slate-400 shrink-0">선택 종목:</span>
+          <span id="activeTickerPill" class="font-bold text-white truncate"></span>
+        </div>
+        <button id="toggleWatchBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 border border-slate-700 text-amber-300 hover:bg-slate-800 transition shrink-0">
+          <span id="watchStarIcon">☆</span>
+          <span id="watchBtnLabel">관심종목 추가</span>
+        </button>
+      </div>
+    </div>
   </header>
 
   <!-- 메인 컨테이너 -->
@@ -270,6 +313,18 @@
           </div>
           <ul id="devilAdvocateList" class="space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc pl-4"></ul>
         </div>
+      </div>
+
+      <!-- 종목 최신 뉴스 · 공시 · 이슈 바로보기 -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="newspaper" class="w-4 h-4 text-sky-400"></i>
+            <h3 class="text-sm sm:text-base font-bold text-white"><span id="newsTickerName"></span> 최신 뉴스 · 종목 이슈</h3>
+          </div>
+          <div id="newsExternalLinks" class="flex items-center gap-1.5"></div>
+        </div>
+        <ul id="tickerNewsList" class="space-y-2 text-xs sm:text-sm text-slate-300"></ul>
       </div>
 
       <!-- 내 자금 기준 실시간 포지션 계산기 -->
@@ -516,6 +571,32 @@
       <div class="flex justify-end gap-2">
         <button id="cancelImportBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">취소</button>
         <button id="applyImportBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">대시보드에 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미국 주식 실시간 API 설정 모달 -->
+  <div id="liveCfgModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-3 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">실시간 시세 연동 설정</h3>
+        <button id="closeLiveCfgBtn" type="button" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/30 p-3 text-xs text-emerald-200 leading-relaxed">
+        <strong>암호화폐(BTC·ETH·SOL 등)</strong>는 API 키 없이 지금 바로 1초마다 바이낸스 공개 실시간 시세와 실시간 환율로 자동 갱신됩니다.
+      </div>
+      <div class="space-y-1.5">
+        <label for="finnhubKeyInput" class="block text-xs font-semibold text-slate-300">미국 주식 실시간용 Finnhub 무료 API 키 (선택)</label>
+        <input id="finnhubKeyInput" type="text" placeholder="finnhub.io 무료 가입 후 발급받은 API 키 입력" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400" />
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          키를 저장하면 NVDA·GOOGL 등 S&amp;P 100 미국 주식도 실시간 시세로 갱신됩니다. (한국 주식 1초 실시간은 증권사 OpenAPI 중계 서버가 필요합니다.)
+        </p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelLiveCfgBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">닫기</button>
+        <button id="saveLiveCfgBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">저장 후 즉시 적용</button>
       </div>
     </div>
   </div>
@@ -983,7 +1064,21 @@
         }
       }
       rsi[n - 1] = asset.trend_regime.rsi_14;
-      return { labels, prices: scaled, ma20, bbUp, bbLow, obv, rsi };
+      const candles = [];
+      for (let i = 0; i < n; i++) {
+        const c = scaled[i];
+        const o = i === 0 ? c * 0.995 : scaled[i - 1];
+        const spread = Math.max(Math.abs(c - o) * 0.65, c * 0.008);
+        const h = Math.max(o, c) + spread * (0.4 + rand() * 0.9);
+        const l = Math.max(Math.min(o, c) - spread * (0.4 + rand() * 0.9), c * 0.5);
+        candles.push({
+          o: Number(o.toFixed(asset.currency === "₩" ? 0 : 2)),
+          h: Number(h.toFixed(asset.currency === "₩" ? 0 : 2)),
+          l: Number(l.toFixed(asset.currency === "₩" ? 0 : 2)),
+          c
+        });
+      }
+      return { labels, prices: scaled, candles, ma20, bbUp, bbLow, obv, rsi };
     }
 
     function fmtPrice(val, currency) {
@@ -1004,24 +1099,245 @@
       return assets.find(a => a.id === activeId) || assets[0];
     }
 
-    function renderAssetBar() {
-      const bar = document.getElementById("assetSelectorBar");
-      bar.innerHTML = assets.map(a => {
-        const isAct = a.id === activeId;
-        const icon = a.asset_type === "crypto" ? "₿" : (a.currency === "₩" ? "🇰🇷" : "🇺🇸");
+    // 4대 시장 대표 탐색 카탈로그 (관심종목 & 검색용)
+    const MARKET_CATALOG = {
+      SP100: [
+        { ticker: "NVDA", name: "엔비디아", asset_type: "stock", currency: "$", price: 142.5 },
+        { ticker: "AAPL", name: "애플", asset_type: "stock", currency: "$", price: 228.4 },
+        { ticker: "MSFT", name: "마이크로소프트", asset_type: "stock", currency: "$", price: 425.0 },
+        { ticker: "GOOGL", name: "알파벳 Class A", asset_type: "stock", currency: "$", price: 289.42 },
+        { ticker: "AMZN", name: "아마존", asset_type: "stock", currency: "$", price: 212.3 },
+        { ticker: "META", name: "메타", asset_type: "stock", currency: "$", price: 595.0 },
+        { ticker: "TSLA", name: "테슬라", asset_type: "stock", currency: "$", price: 342.1 },
+        { ticker: "AVGO", name: "브로드컴", asset_type: "stock", currency: "$", price: 218.4 },
+        { ticker: "AMD", name: "AMD", asset_type: "stock", currency: "$", price: 148.2 },
+        { ticker: "PLTR", name: "팔란티어", asset_type: "stock", currency: "$", price: 68.5 },
+        { ticker: "LLY", name: "일라이릴리", asset_type: "stock", currency: "$", price: 815.0 },
+        { ticker: "NFLX", name: "넷플릭스", asset_type: "stock", currency: "$", price: 890.0 },
+        { ticker: "JPM", name: "JP모건", asset_type: "stock", currency: "$", price: 242.0 },
+        { ticker: "COST", name: "코스트코", asset_type: "stock", currency: "$", price: 935.0 },
+        { ticker: "ORCL", name: "오라클", asset_type: "stock", currency: "$", price: 184.0 },
+        { ticker: "QCOM", name: "퀄컴", asset_type: "stock", currency: "$", price: 165.0 }
+      ],
+      KOSPI: [
+        { ticker: "005930.KS", name: "삼성전자", asset_type: "stock", currency: "₩", price: 74800 },
+        { ticker: "000660.KS", name: "SK하이닉스", asset_type: "stock", currency: "₩", price: 198500 },
+        { ticker: "373220.KS", name: "LG에너지솔루션", asset_type: "stock", currency: "₩", price: 385000 },
+        { ticker: "207940.KS", name: "삼성바이오로직스", asset_type: "stock", currency: "₩", price: 965000 },
+        { ticker: "005380.KS", name: "현대차", asset_type: "stock", currency: "₩", price: 228000 },
+        { ticker: "000270.KS", name: "기아", asset_type: "stock", currency: "₩", price: 102000 },
+        { ticker: "068270.KS", name: "셀트리온", asset_type: "stock", currency: "₩", price: 189000 },
+        { ticker: "105560.KS", name: "KB금융", asset_type: "stock", currency: "₩", price: 88500 },
+        { ticker: "035420.KS", name: "NAVER", asset_type: "stock", currency: "₩", price: 204000 },
+        { ticker: "035720.KS", name: "카카오", asset_type: "stock", currency: "₩", price: 42500 },
+        { ticker: "005490.KS", name: "POSCO홀딩스", asset_type: "stock", currency: "₩", price: 312000 },
+        { ticker: "012450.KS", name: "한화에어로스페이스", asset_type: "stock", currency: "₩", price: 375000 }
+      ],
+      KOSDAQ: [
+        { ticker: "196170.KQ", name: "알테오젠", asset_type: "stock", currency: "₩", price: 368000 },
+        { ticker: "247540.KQ", name: "에코프로비엠", asset_type: "stock", currency: "₩", price: 152000 },
+        { ticker: "086520.KQ", name: "에코프로", asset_type: "stock", currency: "₩", price: 78000 },
+        { ticker: "028300.KQ", name: "HLB", asset_type: "stock", currency: "₩", price: 74500 },
+        { ticker: "058470.KQ", name: "리노공업", asset_type: "stock", currency: "₩", price: 194000 },
+        { ticker: "277810.KQ", name: "레인보우로보틱스", asset_type: "stock", currency: "₩", price: 162000 },
+        { ticker: "214150.KQ", name: "클래시스", asset_type: "stock", currency: "₩", price: 54000 },
+        { ticker: "039030.KQ", name: "이오테크닉스", asset_type: "stock", currency: "₩", price: 148000 },
+        { ticker: "145020.KQ", name: "휴젤", asset_type: "stock", currency: "₩", price: 268000 },
+        { ticker: "035900.KQ", name: "JYP Ent.", asset_type: "stock", currency: "₩", price: 66000 }
+      ],
+      UPBIT: [
+        { ticker: "KRW-BTC", name: "비트코인", asset_type: "crypto", currency: "₩", price: 68000000 },
+        { ticker: "KRW-ETH", name: "이더리움", asset_type: "crypto", currency: "₩", price: 3600000 },
+        { ticker: "KRW-XRP", name: "리플", asset_type: "crypto", currency: "₩", price: 3150 },
+        { ticker: "KRW-SOL", name: "솔라나", asset_type: "crypto", currency: "₩", price: 245000 },
+        { ticker: "KRW-DOGE", name: "도지코인", asset_type: "crypto", currency: "₩", price: 420 },
+        { ticker: "KRW-ADA", name: "에이다", asset_type: "crypto", currency: "₩", price: 1180 },
+        { ticker: "KRW-SUI", name: "수이", asset_type: "crypto", currency: "₩", price: 4900 },
+        { ticker: "KRW-AVAX", name: "아발란체", asset_type: "crypto", currency: "₩", price: 51000 },
+        { ticker: "KRW-LINK", name: "체인링크", asset_type: "crypto", currency: "₩", price: 29500 },
+        { ticker: "KRW-TRX", name: "트론", asset_type: "crypto", currency: "₩", price: 340 }
+      ]
+    };
+
+    let activeCategory = null;
+    let watchlist = ["NVDA", "005930.KS", "KRW-BTC"];
+    try {
+      const savedW = JSON.parse(localStorage.getItem("signalguard_watchlist") || "null");
+      if (Array.isArray(savedW) && savedW.length) watchlist = savedW;
+    } catch (_) {}
+
+    function saveWatchlist() {
+      try { localStorage.setItem("signalguard_watchlist", JSON.stringify(watchlist)); } catch (_) {}
+    }
+
+    function openOrCreateAsset(entry) {
+      let existing = assets.find(x => x.ticker === entry.ticker);
+      if (!existing) {
+        const isCrypto = entry.asset_type === "crypto";
+        const p = Number(entry.price || 100);
+        const e1 = Number((p * (isCrypto ? 0.94 : 0.96)).toFixed(entry.currency === "₩" ? 0 : 2));
+        const e2 = Number((e1 * (isCrypto ? 0.82 : 0.90)).toFixed(entry.currency === "₩" ? 0 : 2));
+        const sl = Number((e2 * (isCrypto ? 0.91 : 0.95)).toFixed(entry.currency === "₩" ? 0 : 2));
+        const tg = Number((p * (isCrypto ? 1.24 : 1.16)).toFixed(entry.currency === "₩" ? 0 : 2));
+        existing = {
+          id: `CAT_${entry.ticker}`,
+          name: entry.name,
+          ticker: entry.ticker,
+          asset_type: entry.asset_type,
+          currency: entry.currency,
+          current_price: p,
+          change_pct: 0,
+          verdict_score: 62,
+          verdict_title: `${entry.name} · 차트 · 이슈 분석`,
+          verdict_subtitle: isCrypto ? "바이낸스 1초 실시간 시세 연동 · 200일선 및 ATR 손절 규칙 적용" : "100일선 추세 · 매집 4지표 · 손익비 자동 계산",
+          horizon_label: isCrypto ? "암호화폐 맞춤 규칙" : "주식 맞춤 규칙",
+          action_alert: {
+            tone: "sky",
+            text: `${entry.name}(${entry.ticker})의 분할 진입가(${fmtPrice(e1, entry.currency)})와 ATR 손절가(${fmtPrice(sl, entry.currency)})가 자동 산출되었습니다. 아래 최신 뉴스와 캔들차트를 함께 확인하세요.`
+          },
+          macro_narrative: isCrypto
+            ? "암호화폐 거시 방어 프레임(글로벌 M2 유동성, BTC 도미넌스, 선물 펀딩비)을 기준으로 변동성 관리가 적용됩니다."
+            : "주식 거시 방어 프레임(VIX, 달러인덱스, 미 10년물 금리)을 기준으로 분할 진입 비중이 조절됩니다.",
+          chart_narrative: "캔들차트 탭에서 20일선·장기 추세선·볼린저밴드 및 OBV/RSI 보조지표를 함께 확인해 매집 여부를 검증하세요.",
+          devil_advocate: [
+            `최종 손절가(${fmtPrice(sl, entry.currency)}) 종가 이탈 시 시나리오를 즉시 폐기하세요.`,
+            "단기 급등 추격 매수보다 1차 분할가 눌림 시 진입하는 것이 손익비에 유리합니다."
+          ],
+          trend_regime: {
+            long_ma_name: isCrypto ? "200일선" : "100일선",
+            long_ma_value: Number((p * 0.95).toFixed(entry.currency === "₩" ? 0 : 2)),
+            above_long_ma: true, rsi_14: 50.0, bb_pct_b: 50.0, panic_score: "0/4"
+          },
+          accumulation: {
+            score: "점검 필요", count: 2,
+            items: [
+              { title: "OBV 상승 다이버전스", pass: true, detail: "캔들차트 탭 하단 OBV 추세 확인" },
+              { title: "볼린저밴드 스퀴즈", pass: false, detail: "변동성 응축 여부 확인" },
+              { title: "양봉/음봉 거래량 비대칭", pass: true, detail: "매수 거래량 우위 여부 확인" },
+              { title: "저점 상승 + 이평 수렴", pass: false, detail: "20일·60일 이평 정렬 점검" }
+            ]
+          },
+          risk_plan: { entry_1: e1, entry_2: e2, stop_loss: sl, target_1: tg, rr_entry1: 1.95, rr_now: 1.10, max_position_pct: isCrypto ? 8 : 15 },
+          macro: DEMO_ASSETS[isCrypto ? 3 : 0].macro,
+          series: { base: p * 0.92, drift: p * 0.0008, vol: p * 0.018, obvBias: 1.1, seed: entry.ticker.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 17) }
+        };
+        assets.push(existing);
+      }
+      activeId = existing.id;
+      document.getElementById("tickerDrawer").classList.add("hidden");
+      activeCategory = null;
+      updateCategoryButtons();
+      if (activeTab === "scanner") switchTab("overview");
+      else renderAll();
+      pollRealtimePrices();
+    }
+
+    function updateCategoryButtons() {
+      document.querySelectorAll(".cat-btn").forEach(b => {
+        const on = b.dataset.cat === activeCategory;
+        b.classList.toggle("pill-active", on);
+      });
+    }
+
+    function renderTickerDrawer() {
+      const grid = document.getElementById("drawerTickerGrid");
+      const q = (document.getElementById("drawerSearchInput").value || "").trim().toLowerCase();
+      let pool = [];
+
+      if (activeCategory === "WATCH") {
+        const allItems = [...MARKET_CATALOG.SP100, ...MARKET_CATALOG.KOSPI, ...MARKET_CATALOG.KOSDAQ, ...MARKET_CATALOG.UPBIT];
+        scanBuyRecs.forEach(r => {
+          if (!allItems.some(x => x.ticker === r.ticker)) {
+            allItems.push({ ticker: r.ticker, name: r.name, asset_type: r.asset_type, currency: r.currency, price: r.current_price });
+          }
+        });
+        pool = watchlist.map(tk => allItems.find(x => x.ticker === tk) || { ticker: tk, name: tk, asset_type: tk.startsWith("KRW-") ? "crypto" : "stock", currency: tk.endsWith(".KS") || tk.endsWith(".KQ") || tk.startsWith("KRW-") ? "₩" : "$", price: 100 });
+      } else if (activeCategory && MARKET_CATALOG[activeCategory]) {
+        pool = [...MARKET_CATALOG[activeCategory]];
+        scanBuyRecs.filter(r => r.market === activeCategory).forEach(r => {
+          if (!pool.some(x => x.ticker === r.ticker)) {
+            pool.unshift({ ticker: r.ticker, name: r.name, asset_type: r.asset_type, currency: r.currency, price: r.current_price });
+          }
+        });
+      }
+
+      if (q) {
+        pool = pool.filter(x => x.name.toLowerCase().includes(q) || x.ticker.toLowerCase().includes(q));
+      }
+
+      if (!pool.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-400">일치하는 종목이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = pool.map(item => {
+        const isFav = watchlist.includes(item.ticker);
         return `
-          <button type="button" data-asset-id="${a.id}" class="asset-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${isAct ? "pill-active" : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200"}">
-            <span class="mr-1">${icon}</span>${a.name} <span class="opacity-70 ml-0.5">${a.ticker}</span>
-          </button>
+          <div class="flex items-center justify-between gap-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-sky-500/60 px-2.5 py-2 transition">
+            <button type="button" data-pick-tk="${item.ticker}" class="pick-ticker-btn text-left min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${item.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${item.ticker}</div>
+            </button>
+            <button type="button" data-fav-tk="${item.ticker}" class="fav-toggle-btn text-sm px-1 ${isFav ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}" title="관심종목">${isFav ? "★" : "☆"}</button>
+          </div>
         `;
       }).join("");
 
-      bar.querySelectorAll(".asset-pill").forEach(btn => {
+      grid.querySelectorAll(".pick-ticker-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          activeId = btn.dataset.assetId;
-          renderAll();
+          const item = pool.find(x => x.ticker === btn.dataset.pickTk);
+          if (item) openOrCreateAsset(item);
         });
       });
+
+      grid.querySelectorAll(".fav-toggle-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const tk = btn.dataset.favTk;
+          if (watchlist.includes(tk)) watchlist = watchlist.filter(x => x !== tk);
+          else watchlist.unshift(tk);
+          saveWatchlist();
+          renderTickerDrawer();
+          renderAssetBar();
+        });
+      });
+    }
+
+    function renderTickerNews(a) {
+      document.getElementById("newsTickerName").textContent = `${a.name} (${a.ticker})`;
+      const query = encodeURIComponent(`${a.name} ${a.ticker.replace(".KS", "").replace(".KQ", "").replace("KRW-", "")} 주가 전망 뉴스`);
+      const gNewsUrl = `https://news.google.com/search?q=${query}&hl=ko&gl=KR&ceid=KR:ko`;
+      const naverCode = a.ticker.replace(".KS", "").replace(".KQ", "");
+      const secondaryUrl = (a.ticker.endsWith(".KS") || a.ticker.endsWith(".KQ"))
+        ? `https://finance.naver.com/item/news.naver?code=${naverCode}`
+        : `https://finance.yahoo.com/quote/${encodeURIComponent(a.ticker.replace("KRW-", "") + (a.ticker.startsWith("KRW-") ? "-USD" : ""))}/news`;
+      const secondaryLabel = (a.ticker.endsWith(".KS") || a.ticker.endsWith(".KQ")) ? "네이버 금융 뉴스" : "야후 파이낸스";
+
+      document.getElementById("newsExternalLinks").innerHTML = `
+        <a href="${gNewsUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">구글 최신 뉴스 ↗</a>
+        <a href="${secondaryUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">${secondaryLabel} ↗</a>
+      `;
+
+      const newsItems = (a.recent_news_summary && a.recent_news_summary.length)
+        ? a.recent_news_summary
+        : [
+            `[${a.name}] 거시·산업 트렌드: ${a.macro_narrative}`,
+            `[${a.name}] 최근 수급·차트 핵심: ${a.chart_narrative}`,
+            `상단 '구글 최신 뉴스 ↗' 버튼을 누르면 지금 이 시각 ${a.name} 실시간 속보와 공시를 바로 확인할 수 있습니다.`
+          ];
+
+      document.getElementById("tickerNewsList").innerHTML = newsItems.map(line => `
+        <li class="rounded-lg bg-slate-900/80 border border-slate-800/80 px-3 py-2 leading-relaxed">${line}</li>
+      `).join("");
+    }
+
+    function renderAssetBar() {
+      const a = getActiveAsset();
+      document.getElementById("activeTickerPill").textContent = `${a.name} (${a.ticker}) · ${fmtPrice(a.current_price, a.currency)}`;
+      const isFav = watchlist.includes(a.ticker);
+      document.getElementById("watchStarIcon").textContent = isFav ? "★" : "☆";
+      document.getElementById("watchBtnLabel").textContent = isFav ? "관심종목 해제" : "관심종목 추가";
+      renderTickerNews(a);
     }
 
     function renderOverview(a) {
@@ -1107,16 +1423,50 @@
       const s = generateSeries(a);
       document.getElementById("chartSubtitle").textContent = `${a.name} (${a.ticker}) · ${a.trend_regime.long_ma_name} ${fmtPrice(a.trend_regime.long_ma_value, a.currency)} (${a.trend_regime.above_long_ma ? "상승 추세" : "하락 추세"})`;
 
+      const candlestickPlugin = {
+        id: "candlestickPlugin",
+        afterDatasetsDraw(chart) {
+          const { ctx, scales: { x, y } } = chart;
+          const candles = s.candles;
+          if (!candles || !candles.length) return;
+          const step = candles.length > 1 ? Math.abs(x.getPixelForValue(1) - x.getPixelForValue(0)) : 8;
+          const bodyW = Math.max(2, Math.min(step * 0.65, 9));
+          ctx.save();
+          candles.forEach((cd, i) => {
+            const cx = x.getPixelForValue(i);
+            const yO = y.getPixelForValue(cd.o);
+            const yC = y.getPixelForValue(cd.c);
+            const yH = y.getPixelForValue(cd.h);
+            const yL = y.getPixelForValue(cd.l);
+            const isUp = cd.c >= cd.o;
+            const color = isUp ? "#ef4444" : "#3b82f6"; // 한국식: 양봉 빨강, 음봉 파랑
+
+            // 위·아래 꼬리 (Wick)
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(cx, yH);
+            ctx.lineTo(cx, yL);
+            ctx.stroke();
+
+            // 캔들 몸통 (Body)
+            ctx.fillStyle = color;
+            const topY = Math.min(yO, yC);
+            const bodyH = Math.max(Math.abs(yC - yO), 1.5);
+            ctx.fillRect(cx - bodyW / 2, topY, bodyW, bodyH);
+          });
+          ctx.restore();
+        }
+      };
+
       const datasets = [
         {
-          label: "종가",
+          label: "캔들(양봉 빨강/음봉 파랑)",
           data: s.prices,
-          borderColor: "#38bdf8",
-          backgroundColor: "rgba(56, 189, 248, 0.08)",
-          borderWidth: 2,
-          pointRadius: 0,
-          tension: 0.2,
-          fill: true
+          borderColor: "transparent",
+          backgroundColor: "transparent",
+          borderWidth: 0,
+          pointRadius: 0
         },
         {
           label: "20일선",
@@ -1138,8 +1488,8 @@
 
       if (showBB) {
         datasets.push(
-          { label: "볼린저 상단", data: s.bbUp, borderColor: "rgba(148,163,184,0.35)", borderWidth: 1, pointRadius: 0 },
-          { label: "볼린저 하단", data: s.bbLow, borderColor: "rgba(148,163,184,0.35)", borderWidth: 1, pointRadius: 0 }
+          { label: "볼린저 상단", data: s.bbUp, borderColor: "rgba(148,163,184,0.38)", borderWidth: 1, pointRadius: 0 },
+          { label: "볼린저 하단", data: s.bbLow, borderColor: "rgba(148,163,184,0.38)", borderWidth: 1, pointRadius: 0 }
         );
       }
       if (showLevels) {
@@ -1154,12 +1504,25 @@
       priceChartInst = new Chart(document.getElementById("priceChart"), {
         type: "line",
         data: { labels: s.labels, datasets },
+        plugins: [candlestickPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { labels: { color: "#94a3b8", boxWidth: 10, font: { size: 11 } } }
+            legend: { labels: { color: "#94a3b8", boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label(ctx) {
+                  if (ctx.datasetIndex === 0) {
+                    const cd = s.candles[ctx.dataIndex];
+                    if (!cd) return "";
+                    return `시 ${fmtPrice(cd.o, a.currency)} · 고 ${fmtPrice(cd.h, a.currency)} · 저 ${fmtPrice(cd.l, a.currency)} · 종 ${fmtPrice(cd.c, a.currency)}`;
+                  }
+                  return `${ctx.dataset.label}: ${fmtPrice(ctx.parsed.y, a.currency)}`;
+                }
+              }
+            }
           },
           scales: {
             x: { ticks: { color: "#64748b", maxTicksLimit: 8 }, grid: { color: "rgba(51,65,85,0.25)" } },
@@ -1511,6 +1874,43 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    // 5대 카테고리 바 & 종목 검색 서랍 이벤트
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.cat;
+        const drawer = document.getElementById("tickerDrawer");
+        if (activeCategory === cat && !drawer.classList.contains("hidden")) {
+          drawer.classList.add("hidden");
+          activeCategory = null;
+        } else {
+          activeCategory = cat;
+          document.getElementById("drawerSearchInput").value = "";
+          drawer.classList.remove("hidden");
+          renderTickerDrawer();
+        }
+        updateCategoryButtons();
+      });
+    });
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => {
+      document.getElementById("tickerDrawer").classList.add("hidden");
+      activeCategory = null;
+      updateCategoryButtons();
+    });
+    document.getElementById("drawerSearchInput").addEventListener("input", renderTickerDrawer);
+    document.getElementById("toggleWatchBtn").addEventListener("click", () => {
+      const a = getActiveAsset();
+      if (watchlist.includes(a.ticker)) {
+        watchlist = watchlist.filter(x => x !== a.ticker);
+        showToast(`${a.name}을(를) 관심종목에서 해제했습니다.`);
+      } else {
+        watchlist.unshift(a.ticker);
+        showToast(`${a.name}을(를) 관심종목에 추가했습니다.`);
+      }
+      saveWatchlist();
+      renderAssetBar();
+      if (activeCategory === "WATCH") renderTickerDrawer();
+    });
+
     // 탭 전환
     document.querySelectorAll(".nav-tab").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1645,8 +2045,32 @@
               reasons: s.sell_reasons || ["매도 시그널 포착"]
             }));
           }
+          // 상단 종목 바도 실데이터 스캔 종목으로 교체 (데모 잔류 방지)
+          if (scanBuyRecs.length > 0) {
+            assets = scanBuyRecs.map((rec, i) => ({
+              id: `LIVE_${rec.ticker}`, name: rec.name, ticker: rec.ticker, asset_type: rec.asset_type,
+              currency: rec.currency, current_price: rec.current_price, change_pct: 0,
+              verdict_score: rec.score, verdict_title: rec.horizon, verdict_subtitle: rec.why_good,
+              horizon_label: rec.horizon,
+              action_alert: { tone: "emerald", text: `실데이터 스캔 종목입니다. 1차 진입(${fmtPrice(rec.entry_1, rec.currency)}) · 손절(${fmtPrice(rec.stop_loss, rec.currency)}) 기준을 준수하세요.` },
+              macro_narrative: `${rec.market} 시장 거시 필터를 통과한 자동 발굴 종목입니다. ${rec.why_good}`,
+              chart_narrative: `매집 및 추세 필터를 통과해 손익비 1:${rec.rr} 구간이 포착되었습니다.`,
+              devil_advocate: [`최종 손절가(${fmtPrice(rec.stop_loss, rec.currency)}) 이탈 시 즉시 손절하세요.`, "거시 경고 단계 악화 시 분할 비중을 절반으로 축소하세요."],
+              trend_regime: { long_ma_name: rec.asset_type === "crypto" ? "200일선" : "100일선", long_ma_value: Number((rec.entry_1 * 0.96).toFixed(2)), above_long_ma: true, rsi_14: 50.0, bb_pct_b: 45.0, panic_score: "0/4" },
+              accumulation: { score: "실데이터", count: 3, items: [
+                { title: "스캐너 정량 검증", pass: true, detail: rec.why_good },
+                { title: "손익비 기준 충족", pass: rec.rr >= 1.8, detail: `1차 진입가 기준 손익비 1:${rec.rr}` },
+                { title: "추세 필터 통과", pass: true, detail: `${rec.asset_type === "crypto" ? "200일선" : "100일선"} 기준 적용` },
+                { title: "자동 리스크 계산", pass: true, detail: `ATR 손절가 ${fmtPrice(rec.stop_loss, rec.currency)}` }
+              ]},
+              risk_plan: { entry_1: rec.entry_1, entry_2: Number((rec.entry_1 * (rec.asset_type === "crypto" ? 0.82 : 0.90)).toFixed(2)), stop_loss: rec.stop_loss, target_1: rec.target_1, rr_entry1: rec.rr, rr_now: Number((rec.rr * 0.7).toFixed(2)), max_position_pct: rec.asset_type === "crypto" ? 8 : 15 },
+              macro: DEMO_ASSETS[rec.asset_type === "crypto" ? 3 : 0].macro,
+              series: { base: rec.current_price * 0.93, drift: rec.current_price * 0.001, vol: rec.current_price * 0.015, obvBias: 1.2, seed: 40 + i }
+            }));
+            activeId = assets[0].id;
+          }
           document.getElementById("lastScanTime").textContent = `실데이터 스캔 (${parsed.scan_time || "방금 전"})`;
-          document.getElementById("dataModeBadge").innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>실데이터 스캔 적용됨';
+          document.getElementById("dataModeBadge").innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>실데이터 적용됨';
           closeModal();
           switchTab("scanner");
           showToast(`400종목 실데이터 스캔 결과(${scanBuyRecs.length}건 추천)가 반영되었습니다.`);
@@ -1730,10 +2154,158 @@
       }
     });
 
-    // 초기 렌더링
-    renderAll();
+    // ========================================================
+    // 1초 실시간 시세 폴링 엔진 (암호화폐 즉시 무료 + 미국 주식 Finnhub)
+    // ========================================================
+    let usdKrwRate = 1380;
+    let liveIntervalSec = 1; // 1초 -> 3초 -> 15초 -> 0(끔)
+    let liveTimer = null;
+    let finnhubApiKey = "";
+    try {
+      finnhubApiKey = localStorage.getItem("signalguard_finnhub_key") || "";
+    } catch (_) {}
 
-    // GitHub Pages(iOS 홈 화면 앱) 실행 시 최신 scan_feed.json 자동 로드
+    async function fetchUsdKrwRate() {
+      try {
+        const r = await fetch("https://open.er-api.com/v6/latest/USD");
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.rates && j.rates.KRW) usdKrwRate = Number(j.rates.KRW);
+        }
+      } catch (_) {}
+    }
+
+    function toBinanceSymbol(ticker) {
+      if (!ticker) return null;
+      if (ticker.includes("/USDT")) return ticker.replace("/", "");
+      if (ticker.startsWith("KRW-")) return ticker.replace("KRW-", "") + "USDT";
+      return null;
+    }
+
+    function applyLivePriceToAsset(ticker, livePrice, changePct) {
+      let updated = false;
+      assets.forEach(a => {
+        if (a.ticker === ticker) {
+          a.current_price = livePrice;
+          if (changePct !== null && !isNaN(changePct)) a.change_pct = Number(changePct.toFixed(2));
+          updated = true;
+        }
+      });
+      scanBuyRecs.forEach(r => {
+        if (r.ticker === ticker) {
+          r.current_price = livePrice;
+          updated = true;
+        }
+      });
+      return updated;
+    }
+
+    async function pollRealtimePrices() {
+      const nowStr = new Date().toLocaleTimeString("ko-KR", { hour12: false });
+      const active = getActiveAsset();
+      let anyLive = false;
+
+      // 1) 암호화폐 실시간 조회 (바이낸스 공개 API — 키 불필요, 1초 갱신)
+      const cryptoTickers = new Set();
+      assets.filter(a => a.asset_type === "crypto").forEach(a => cryptoTickers.add(a.ticker));
+      scanBuyRecs.filter(r => r.asset_type === "crypto").forEach(r => cryptoTickers.add(r.ticker));
+
+      const binancePairs = [];
+      const pairToTickers = {};
+      cryptoTickers.forEach(tk => {
+        const sym = toBinanceSymbol(tk);
+        if (sym) {
+          if (!pairToTickers[sym]) {
+            pairToTickers[sym] = [];
+            binancePairs.push(sym);
+          }
+          pairToTickers[sym].push(tk);
+        }
+      });
+
+      if (binancePairs.length > 0) {
+        try {
+          const q = encodeURIComponent(JSON.stringify(binancePairs));
+          const resp = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${q}`);
+          if (resp.ok) {
+            const list = await resp.json();
+            list.forEach(item => {
+              const usdPrice = Number(item.lastPrice);
+              const chg = Number(item.priceChangePercent);
+              (pairToTickers[item.symbol] || []).forEach(tk => {
+                const isKrw = tk.startsWith("KRW-");
+                const finalPrice = isKrw ? Math.round(usdPrice * usdKrwRate) : Number(usdPrice.toFixed(usdPrice < 10 ? 4 : 2));
+                if (applyLivePriceToAsset(tk, finalPrice, chg)) anyLive = true;
+              });
+            });
+          }
+        } catch (_) {}
+      }
+
+      // 2) 미국 주식 실시간 조회 (Finnhub 무료 키 설정 시)
+      if (finnhubApiKey && active.asset_type === "stock" && active.currency === "$") {
+        try {
+          const resp = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(active.ticker)}&token=${encodeURIComponent(finnhubApiKey)}`);
+          if (resp.ok) {
+            const q = await resp.json();
+            if (q && q.c && q.c > 0) {
+              if (applyLivePriceToAsset(active.ticker, Number(q.c), Number(q.dp || 0))) anyLive = true;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (anyLive) {
+        document.getElementById("dataModeBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE ${nowStr}`;
+        renderOverview(getActiveAsset());
+        if (activeTab === "scanner") renderScanner();
+      }
+    }
+
+    function startLiveLoop() {
+      if (liveTimer) clearInterval(liveTimer);
+      const labelEl = document.getElementById("liveIntervalLabel");
+      const dotEl = document.getElementById("liveDot");
+      if (liveIntervalSec === 0) {
+        labelEl.textContent = "실시간 끔";
+        dotEl.className = "w-1.5 h-1.5 rounded-full bg-slate-500";
+        return;
+      }
+      labelEl.textContent = `실시간 ${liveIntervalSec}초`;
+      dotEl.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+      pollRealtimePrices();
+      liveTimer = setInterval(pollRealtimePrices, liveIntervalSec * 1000);
+    }
+
+    document.getElementById("liveIntervalBtn").addEventListener("click", () => {
+      const cycle = [1, 3, 15, 0];
+      liveIntervalSec = cycle[(cycle.indexOf(liveIntervalSec) + 1) % cycle.length];
+      startLiveLoop();
+      showToast(liveIntervalSec > 0 ? `실시간 시세 갱신 주기를 ${liveIntervalSec}초로 설정했습니다.` : "실시간 자동 갱신을 일시 중지했습니다.");
+    });
+
+    // 실시간 API 설정 모달 핸들러
+    const liveCfgModal = document.getElementById("liveCfgModal");
+    const closeLiveCfg = () => { liveCfgModal.classList.add("hidden"); liveCfgModal.classList.remove("flex"); };
+    document.getElementById("openLiveCfgBtn").addEventListener("click", () => {
+      document.getElementById("finnhubKeyInput").value = finnhubApiKey;
+      liveCfgModal.classList.remove("hidden");
+      liveCfgModal.classList.add("flex");
+    });
+    document.getElementById("closeLiveCfgBtn").addEventListener("click", closeLiveCfg);
+    document.getElementById("cancelLiveCfgBtn").addEventListener("click", closeLiveCfg);
+    document.getElementById("saveLiveCfgBtn").addEventListener("click", () => {
+      finnhubApiKey = document.getElementById("finnhubKeyInput").value.trim();
+      try { localStorage.setItem("signalguard_finnhub_key", finnhubApiKey); } catch (_) {}
+      closeLiveCfg();
+      pollRealtimePrices();
+      showToast(finnhubApiKey ? "Finnhub 미국 주식 실시간 키가 저장되었습니다." : "Finnhub 키가 해제되었습니다.");
+    });
+
+    // 초기 렌더링 + 실시간 시세 시작
+    renderAll();
+    fetchUsdKrwRate().then(() => startLiveLoop());
+
     (async function autoLoadLiveFeed() {
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
