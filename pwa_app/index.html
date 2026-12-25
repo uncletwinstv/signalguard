@@ -20,6 +20,8 @@
       background-color: #0b0f19;
       color: #e2e8f0;
       overscroll-behavior-y: none;
+      overflow-x: hidden;
+      max-width: 100vw;
     }
     .ios-safe-header {
       padding-top: max(env(safe-area-inset-top), 8px);
@@ -169,8 +171,8 @@
           </div>
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
             <div class="text-[11px] text-slate-400">₿ 업비트 KRW 상위</div>
-            <div class="text-base font-extrabold text-white mt-0.5"><span id="cntUpbit">100</span>종목</div>
-            <div class="text-[11px] text-amber-400 mt-0.5">24h 거래대금 Top 100</div>
+            <div class="text-base font-extrabold text-white mt-0.5"><span id="cntUpbit">200</span>종목</div>
+            <div class="text-[11px] text-amber-400 mt-0.5">거래대금 Top 200 (파일코인 포함)</div>
           </div>
         </div>
 
@@ -378,19 +380,70 @@
 
     <!-- TAB 2: 차트 · 매집 -->
     <section id="tab-chart" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">가격 추세 · 이평선 · 안전장치 차트</h3>
-            <p id="chartSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
+      <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-white">실시간 캔들차트 · 40주선(네온) · 안전장치</h3>
+            <p id="chartSubtitle" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate"></p>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="toggleBBBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/50">볼린저</button>
-            <button type="button" id="toggleLevelsBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">기준선</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="toggleBBBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/50">볼린저</button>
+            <button type="button" id="toggleLevelsBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">기준선</button>
           </div>
         </div>
-        <div class="relative h-72 w-full">
+
+        <!-- 7종 타임프레임 바 (15분 ~ 월봉) -->
+        <div class="grid grid-cols-7 gap-1" id="timeframeBar">
+          <button type="button" data-tf="15m" class="tf-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">15분</button>
+          <button type="button" data-tf="30m" class="tf-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">30분</button>
+          <button type="button" data-tf="1h" class="tf-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">1시간</button>
+          <button type="button" data-tf="4h" class="tf-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">4시간</button>
+          <button type="button" data-tf="1d" class="tf-btn pill-active py-1.5 rounded-lg text-[11px] font-bold border transition">일봉</button>
+          <button type="button" data-tf="1w" class="tf-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">주봉</button>
+          <button type="button" data-tf="1M" class="tf-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition">월봉</button>
+        </div>
+
+        <!-- 터치 시 가림 없이 보여주는 1줄 OHLC 바 + 40주선(형광네온) 범례 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px]">
+          <div id="ohlcStrip" class="text-slate-300 font-medium truncate">캔들을 터치하면 시·고·저·종이 여기에 표시됩니다</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="inline-flex items-center gap-1 font-bold" style="color:#39ff14;"><span class="w-2.5 h-0.5 rounded-full inline-block" style="background:#39ff14;box-shadow:0 0 6px #39ff14;"></span>40주선</span>
+            <span class="text-amber-400 font-semibold">20선</span>
+          </div>
+        </div>
+
+        <!-- 캔들차트 (오른쪽 가격축 고정) -->
+        <div class="relative h-72 sm:h-80 w-full">
           <canvas id="priceChart"></canvas>
+        </div>
+
+        <!-- 확대/축소/이동 컨트롤 -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="chartPanLeftBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">◀ 과거</button>
+            <button type="button" id="chartPanRightBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">최신 ▶</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="chartZoomInBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300">+ 확대</button>
+            <button type="button" id="chartZoomOutBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300">- 축소</button>
+            <button type="button" id="chartResetZoomBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400">초기화</button>
+          </div>
+        </div>
+
+        <!-- 차트 하단: 목표 · 진입 · 손절 금액 안내 바 (툴팁 대신 깔끔하게 하단 표시) -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="rounded-xl bg-amber-950/30 border border-amber-500/35 px-2.5 py-2 text-center">
+            <div class="text-[10px] font-semibold text-amber-300">1차 목표 라인</div>
+            <div id="chartTargetVal" class="text-xs sm:text-sm font-extrabold text-amber-400 mt-0.5">-</div>
+          </div>
+          <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/35 px-2.5 py-2 text-center">
+            <div class="text-[10px] font-semibold text-emerald-300">1차 진입 라인</div>
+            <div id="chartEntryVal" class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">-</div>
+          </div>
+          <div class="rounded-xl bg-rose-950/30 border border-rose-500/35 px-2.5 py-2 text-center">
+            <div class="text-[10px] font-semibold text-rose-300">최종 손절 라인</div>
+            <div id="chartStopVal" class="text-xs sm:text-sm font-extrabold text-rose-400 mt-0.5">-</div>
+          </div>
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-800/80">
@@ -1148,6 +1201,7 @@
       UPBIT: [
         { ticker: "KRW-BTC", name: "비트코인", asset_type: "crypto", currency: "₩", price: 68000000 },
         { ticker: "KRW-ETH", name: "이더리움", asset_type: "crypto", currency: "₩", price: 3600000 },
+        { ticker: "KRW-FIL", name: "파일코인", asset_type: "crypto", currency: "₩", price: 6800 },
         { ticker: "KRW-XRP", name: "리플", asset_type: "crypto", currency: "₩", price: 3150 },
         { ticker: "KRW-SOL", name: "솔라나", asset_type: "crypto", currency: "₩", price: 245000 },
         { ticker: "KRW-DOGE", name: "도지코인", asset_type: "crypto", currency: "₩", price: 420 },
@@ -1419,29 +1473,212 @@
       document.getElementById("calcLossPct").textContent = `총 시드 대비 -${totalLossPct.toFixed(2)}%`;
     }
 
-    function renderCharts(a) {
-      const s = generateSeries(a);
-      document.getElementById("chartSubtitle").textContent = `${a.name} (${a.ticker}) · ${a.trend_regime.long_ma_name} ${fmtPrice(a.trend_regime.long_ma_value, a.currency)} (${a.trend_regime.above_long_ma ? "상승 추세" : "하락 추세"})`;
+    let activeTimeframe = "1d";
+    let chartZoomCount = 70; // 화면에 보이는 캔들 개수 (확대 시 감소, 축소 시 증가)
+    let chartPanOffset = 0;  // 0 = 최신, 양수 = 과거로 이동
+    let liveKlineCache = {}; // key: ticker_tf -> series
 
-      const candlestickPlugin = {
-        id: "candlestickPlugin",
+    const COIN_KR_NAMES = {
+      BTC: "비트코인", ETH: "이더리움", FIL: "파일코인", XRP: "리플", SOL: "솔라나",
+      DOGE: "도지코인", ADA: "에이다", SUI: "수이", AVAX: "아발란체", LINK: "체인링크",
+      TRX: "트론", DOT: "폴카닷", SHIB: "시바이누", BCH: "비트코인캐시", LTC: "라이트코인",
+      UNI: "유니스왑", NEAR: "니어프로토콜", APT: "앱토스", ATOM: "코스모스", ETC: "이더리움클래식",
+      XLM: "스텔라루멘", HBAR: "헤데라", ICP: "인터넷컴퓨터", RENDER: "렌더", FET: "페치AI",
+      ARB: "아비트럼", OP: "옵티미즘", SEI: "세이", INJ: "인젝티브", PEPE: "페페",
+      AAVE: "에이브", MKR: "메이커", ALGO: "알고랜드", VET: "비체인", SAND: "샌드박스",
+      MANA: "디센트럴랜드", AXS: "엑시인피니티", EOS: "이오스", THETA: "쎄타토큰", FLOW: "플로우"
+    };
+
+    async function loadTop200CryptoCatalog() {
+      try {
+        const resp = await fetch("https://api.binance.com/api/v3/ticker/24hr");
+        if (!resp.ok) return;
+        const all = await resp.json();
+        const usdt = all
+          .filter(x => x.symbol.endsWith("USDT") && !x.symbol.includes("UPUSDT") && !x.symbol.includes("DOWNUSDT") && Number(x.quoteVolume) > 0)
+          .sort((a, b) => Number(b.quoteVolume) - Number(a.quoteVolume))
+          .slice(0, 200);
+
+        const mapped = usdt.map(x => {
+          const base = x.symbol.replace("USDT", "");
+          const krwPrice = Math.round(Number(x.lastPrice) * usdKrwRate);
+          return {
+            ticker: `KRW-${base}`,
+            name: COIN_KR_NAMES[base] ? `${COIN_KR_NAMES[base]} (${base})` : base,
+            asset_type: "crypto",
+            currency: "₩",
+            price: krwPrice
+          };
+        });
+
+        // 파일코인(KRW-FIL) 항상 상위권에 보장
+        if (!mapped.some(m => m.ticker === "KRW-FIL")) {
+          mapped.splice(2, 0, { ticker: "KRW-FIL", name: "파일코인 (FIL)", asset_type: "crypto", currency: "₩", price: 6800 });
+        }
+        MARKET_CATALOG.UPBIT = mapped;
+        const cntEl = document.getElementById("cntUpbit");
+        if (cntEl) cntEl.textContent = String(mapped.length);
+        if (activeCategory === "UPBIT") renderTickerDrawer();
+      } catch (_) {}
+    }
+
+    async function fetchRealCryptoSeries(asset, tf) {
+      const sym = toBinanceSymbol(asset.ticker);
+      if (!sym) return null;
+      const cacheKey = `${sym}_${tf}`;
+      if (liveKlineCache[cacheKey] && (Date.now() - liveKlineCache[cacheKey].ts < 15000)) {
+        return liveKlineCache[cacheKey].data;
+      }
+      try {
+        const mult = asset.currency === "₩" ? usdKrwRate : 1;
+        const [kResp, wResp] = await Promise.all([
+          fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=160`),
+          fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1w&limit=60`)
+        ]);
+        if (!kResp.ok) return null;
+        const raw = await kResp.json();
+        const decimals = asset.currency === "₩" ? 0 : (Number(raw[raw.length - 1][4]) < 10 ? 4 : 2);
+        const fmtN = (v) => Number((v * mult).toFixed(decimals));
+
+        const labels = [], prices = [], candles = [], obv = [], rsi = [];
+        let obvAcc = 0;
+        raw.forEach((r, idx) => {
+          const dt = new Date(r[0]);
+          const lbl = (tf === "15m" || tf === "30m" || tf === "1h" || tf === "4h")
+            ? `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`
+            : `${dt.getFullYear().toString().slice(2)}/${dt.getMonth() + 1}/${dt.getDate()}`;
+          labels.push(lbl);
+          const o = fmtN(Number(r[1])), h = fmtN(Number(r[2])), l = fmtN(Number(r[3])), c = fmtN(Number(r[4])), v = Number(r[5]);
+          prices.push(c);
+          candles.push({ o, h, l, c });
+          if (idx > 0) obvAcc += (c > prices[idx - 1] ? v : c < prices[idx - 1] ? -v : 0);
+          obv.push(Math.round(obvAcc));
+        });
+
+        const ma20 = [], bbUp = [], bbLow = [];
+        for (let i = 0; i < prices.length; i++) {
+          const sl = prices.slice(Math.max(0, i - 19), i + 1);
+          const mean = sl.reduce((a, b) => a + b, 0) / sl.length;
+          const std = Math.sqrt(sl.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / sl.length);
+          ma20.push(Number(mean.toFixed(decimals)));
+          bbUp.push(Number((mean + 2 * std).toFixed(decimals)));
+          bbLow.push(Number((mean - 2 * std).toFixed(decimals)));
+
+          if (i < 14) rsi.push(50);
+          else {
+            let g = 0, ls = 0;
+            for (let j = i - 13; j <= i; j++) {
+              const d = prices[j] - prices[j - 1];
+              if (d > 0) g += d; else ls -= d;
+            }
+            rsi.push(Number((100 - 100 / (1 + (ls === 0 ? 100 : g / ls))).toFixed(1)));
+          }
+        }
+
+        // 실제 40주 이동평균선 계산 (주봉 40개 평균)
+        let ma40wSeries = prices.map(() => null);
+        if (wResp && wResp.ok) {
+          const wRaw = await wResp.json();
+          const wCloses = wRaw.map(x => fmtN(Number(x[4])));
+          if (tf === "1w") {
+            ma40wSeries = prices.map((_, idx) => {
+              const start = Math.max(0, idx - 39);
+              const sl = prices.slice(start, idx + 1);
+              return Number((sl.reduce((a, b) => a + b, 0) / sl.length).toFixed(decimals));
+            });
+          } else if (wCloses.length >= 10) {
+            const sl40 = wCloses.slice(-40);
+            const val40w = Number((sl40.reduce((a, b) => a + b, 0) / sl40.length).toFixed(decimals));
+            ma40wSeries = prices.map(() => val40w);
+          }
+        }
+
+        // 실데이터 기준으로 리스크 라인 동기화 (DOGE 가격 불일치 방지)
+        const lastC = prices[prices.length - 1];
+        asset.current_price = lastC;
+        const recentHigh = Math.max(...candles.slice(-40).map(x => x.h));
+        const lastBB = bbLow[bbLow.length - 1];
+        asset.risk_plan.entry_1 = lastBB < lastC ? lastBB : Number((lastC * 0.94).toFixed(decimals));
+        asset.risk_plan.entry_2 = Number((asset.risk_plan.entry_1 * 0.85).toFixed(decimals));
+        asset.risk_plan.stop_loss = Number((asset.risk_plan.entry_2 * 0.92).toFixed(decimals));
+        asset.risk_plan.target_1 = Math.max(recentHigh, Number((lastC * 1.15).toFixed(decimals)));
+
+        const data = { labels, prices, candles, ma20, ma40w: ma40wSeries, bbUp, bbLow, obv, rsi, isReal: true };
+        liveKlineCache[cacheKey] = { ts: Date.now(), data };
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function renderCharts(a) {
+      let fullS = null;
+      if (a.asset_type === "crypto") {
+        fullS = await fetchRealCryptoSeries(a, activeTimeframe);
+      }
+      if (!fullS) {
+        fullS = generateSeries(a);
+        // 주식 데모/스캔 시 40주선(장기선 근사) 생성
+        fullS.ma40w = fullS.prices.map((_, idx) => {
+          const base40 = a.trend_regime.long_ma_value * (0.985 + (idx / fullS.prices.length) * 0.015);
+          return Number(base40.toFixed(a.currency === "₩" ? 0 : 2));
+        });
+      }
+
+      // 확대/축소 & 과거/최신 슬라이싱
+      const totalLen = fullS.prices.length;
+      const visible = Math.max(20, Math.min(chartZoomCount, totalLen));
+      const maxOffset = Math.max(0, totalLen - visible);
+      chartPanOffset = Math.max(0, Math.min(chartPanOffset, maxOffset));
+      const end = totalLen - chartPanOffset;
+      const start = Math.max(0, end - visible);
+
+      const s = {
+        labels: fullS.labels.slice(start, end),
+        prices: fullS.prices.slice(start, end),
+        candles: fullS.candles.slice(start, end),
+        ma20: fullS.ma20.slice(start, end),
+        ma40w: fullS.ma40w.slice(start, end),
+        bbUp: fullS.bbUp.slice(start, end),
+        bbLow: fullS.bbLow.slice(start, end),
+        obv: fullS.obv.slice(start, end),
+        rsi: fullS.rsi.slice(start, end)
+      };
+
+      const tfLabels = { "15m": "15분봉", "30m": "30분봉", "1h": "1시간봉", "4h": "4시간봉", "1d": "일봉", "1w": "주봉", "1M": "월봉" };
+      const last40w = s.ma40w[s.ma40w.length - 1];
+      document.getElementById("chartSubtitle").textContent = `${a.name} (${a.ticker}) · ${tfLabels[activeTimeframe] || activeTimeframe} · 40주선 ${fmtPrice(last40w, a.currency)}${fullS.isReal ? " · 실제 캔들" : ""}`;
+
+      // 차트 하단 목표/진입/손절 금액 업데이트
+      document.getElementById("chartTargetVal").textContent = fmtPrice(a.risk_plan.target_1, a.currency);
+      document.getElementById("chartEntryVal").textContent = fmtPrice(a.risk_plan.entry_1, a.currency);
+      document.getElementById("chartStopVal").textContent = fmtPrice(a.risk_plan.stop_loss, a.currency);
+
+      // 최신 캔들 OHLC 기본 표시
+      const lastCd = s.candles[s.candles.length - 1];
+      if (lastCd) {
+        document.getElementById("ohlcStrip").textContent = `${s.labels[s.labels.length - 1]} | 시 ${fmtPrice(lastCd.o, a.currency)} · 고 ${fmtPrice(lastCd.h, a.currency)} · 저 ${fmtPrice(lastCd.l, a.currency)} · 종 ${fmtPrice(lastCd.c, a.currency)}`;
+      }
+
+      const candlestickAndNeonPlugin = {
+        id: "candlestickAndNeonPlugin",
         afterDatasetsDraw(chart) {
           const { ctx, scales: { x, y } } = chart;
           const candles = s.candles;
           if (!candles || !candles.length) return;
           const step = candles.length > 1 ? Math.abs(x.getPixelForValue(1) - x.getPixelForValue(0)) : 8;
-          const bodyW = Math.max(2, Math.min(step * 0.65, 9));
+          const bodyW = Math.max(2, Math.min(step * 0.65, 11));
+
           ctx.save();
+          // 1) 한국식 캔들 (양봉 빨강 / 음봉 파랑)
           candles.forEach((cd, i) => {
             const cx = x.getPixelForValue(i);
             const yO = y.getPixelForValue(cd.o);
             const yC = y.getPixelForValue(cd.c);
             const yH = y.getPixelForValue(cd.h);
             const yL = y.getPixelForValue(cd.l);
-            const isUp = cd.c >= cd.o;
-            const color = isUp ? "#ef4444" : "#3b82f6"; // 한국식: 양봉 빨강, 음봉 파랑
+            const color = cd.c >= cd.o ? "#ef4444" : "#3b82f6";
 
-            // 위·아래 꼬리 (Wick)
             ctx.strokeStyle = color;
             ctx.lineWidth = 1.2;
             ctx.beginPath();
@@ -1449,54 +1686,47 @@
             ctx.lineTo(cx, yL);
             ctx.stroke();
 
-            // 캔들 몸통 (Body)
             ctx.fillStyle = color;
             const topY = Math.min(yO, yC);
             const bodyH = Math.max(Math.abs(yC - yO), 1.5);
             ctx.fillRect(cx - bodyW / 2, topY, bodyW, bodyH);
           });
+
+          // 2) 40주 이동평균선 — 형광 네온 그린(#39ff14) 발광 효과
+          ctx.beginPath();
+          let started = false;
+          s.ma40w.forEach((val, i) => {
+            if (val === null || val === undefined || isNaN(val)) return;
+            const cx = x.getPixelForValue(i);
+            const cy = y.getPixelForValue(val);
+            if (!started) { ctx.moveTo(cx, cy); started = true; }
+            else ctx.lineTo(cx, cy);
+          });
+          ctx.strokeStyle = "#39ff14";
+          ctx.lineWidth = 2.6;
+          ctx.shadowColor = "#39ff14";
+          ctx.shadowBlur = 10;
+          ctx.stroke();
           ctx.restore();
         }
       };
 
       const datasets = [
-        {
-          label: "캔들(양봉 빨강/음봉 파랑)",
-          data: s.prices,
-          borderColor: "transparent",
-          backgroundColor: "transparent",
-          borderWidth: 0,
-          pointRadius: 0
-        },
-        {
-          label: "20일선",
-          data: s.ma20,
-          borderColor: "#f59e0b",
-          borderWidth: 1.5,
-          pointRadius: 0,
-          tension: 0.2
-        },
-        {
-          label: a.trend_regime.long_ma_name,
-          data: s.prices.map(() => a.trend_regime.long_ma_value),
-          borderColor: "#a855f7",
-          borderDash: [5, 5],
-          borderWidth: 1.5,
-          pointRadius: 0
-        }
+        { label: "캔들", data: s.prices, borderColor: "transparent", backgroundColor: "transparent", borderWidth: 0, pointRadius: 0 },
+        { label: "20선", data: s.ma20, borderColor: "#f59e0b", borderWidth: 1.4, pointRadius: 0, tension: 0.15 }
       ];
 
       if (showBB) {
         datasets.push(
-          { label: "볼린저 상단", data: s.bbUp, borderColor: "rgba(148,163,184,0.38)", borderWidth: 1, pointRadius: 0 },
-          { label: "볼린저 하단", data: s.bbLow, borderColor: "rgba(148,163,184,0.38)", borderWidth: 1, pointRadius: 0 }
+          { label: "볼린저 상단", data: s.bbUp, borderColor: "rgba(148,163,184,0.35)", borderWidth: 1, pointRadius: 0 },
+          { label: "볼린저 하단", data: s.bbLow, borderColor: "rgba(148,163,184,0.35)", borderWidth: 1, pointRadius: 0 }
         );
       }
       if (showLevels) {
         datasets.push(
-          { label: "1차 목표", data: s.prices.map(() => a.risk_plan.target_1), borderColor: "#fbbf24", borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0 },
-          { label: "1차 진입", data: s.prices.map(() => a.risk_plan.entry_1), borderColor: "#34d399", borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0 },
-          { label: "최종 손절", data: s.prices.map(() => a.risk_plan.stop_loss), borderColor: "#fb7185", borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0 }
+          { label: "목표선", data: s.prices.map(() => a.risk_plan.target_1), borderColor: "#fbbf24", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 },
+          { label: "진입선", data: s.prices.map(() => a.risk_plan.entry_1), borderColor: "#34d399", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 },
+          { label: "손절선", data: s.prices.map(() => a.risk_plan.stop_loss), borderColor: "#fb7185", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 }
         );
       }
 
@@ -1504,34 +1734,37 @@
       priceChartInst = new Chart(document.getElementById("priceChart"), {
         type: "line",
         data: { labels: s.labels, datasets },
-        plugins: [candlestickPlugin],
+        plugins: [candlestickAndNeonPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { labels: { color: "#94a3b8", boxWidth: 10, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label(ctx) {
-                  if (ctx.datasetIndex === 0) {
-                    const cd = s.candles[ctx.dataIndex];
-                    if (!cd) return "";
-                    return `시 ${fmtPrice(cd.o, a.currency)} · 고 ${fmtPrice(cd.h, a.currency)} · 저 ${fmtPrice(cd.l, a.currency)} · 종 ${fmtPrice(cd.c, a.currency)}`;
-                  }
-                  return `${ctx.dataset.label}: ${fmtPrice(ctx.parsed.y, a.currency)}`;
-                }
+          onHover(event, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const cd = s.candles[idx];
+              if (cd) {
+                document.getElementById("ohlcStrip").textContent = `${s.labels[idx]} | 시 ${fmtPrice(cd.o, a.currency)} · 고 ${fmtPrice(cd.h, a.currency)} · 저 ${fmtPrice(cd.l, a.currency)} · 종 ${fmtPrice(cd.c, a.currency)}`;
               }
             }
           },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false } // 모바일에서 화면을 가리는 검은 네모칸 툴팁 완전 제거!
+          },
           scales: {
-            x: { ticks: { color: "#64748b", maxTicksLimit: 8 }, grid: { color: "rgba(51,65,85,0.25)" } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.25)" } }
+            x: { ticks: { color: "#64748b", maxTicksLimit: 6, font: { size: 10 } }, grid: { color: "rgba(51,65,85,0.22)" } },
+            y: {
+              position: "right", // 확대·스크롤 시에도 오른쪽에서 가격 확인
+              ticks: { color: "#cbd5e1", font: { size: 10 } },
+              grid: { color: "rgba(51,65,85,0.22)" }
+            }
           }
         }
       });
 
-      // 서브 차트 (OBV / RSI)
+      // 서브 차트 (OBV / RSI — 오른쪽 가격축 통일, 검은 툴팁 제거)
       if (subChartInst) subChartInst.destroy();
       const isObv = subChartMode === "obv";
       subChartInst = new Chart(document.getElementById("subChart"), {
@@ -1551,20 +1784,21 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          animation: false,
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
           scales: {
-            x: { ticks: { color: "#64748b", maxTicksLimit: 8 }, grid: { display: false } },
+            x: { ticks: { color: "#64748b", maxTicksLimit: 6, font: { size: 10 } }, grid: { display: false } },
             y: {
+              position: "right",
               min: isObv ? undefined : 0,
               max: isObv ? undefined : 100,
-              ticks: { color: "#94a3b8" },
-              grid: { color: "rgba(51,65,85,0.25)" }
+              ticks: { color: "#94a3b8", font: { size: 10 } },
+              grid: { color: "rgba(51,65,85,0.22)" }
             }
           }
         }
       });
 
-      // 매집 증거 4카드
       const accBadge = document.getElementById("accScoreBadge");
       accBadge.textContent = a.accumulation.score;
       accBadge.className = `px-2.5 py-1 rounded-full text-xs font-bold border ${
@@ -1966,6 +2200,40 @@
       showToast(`${sym} 보유 종목이 매도 감시 목록에 추가되었습니다.`);
     });
 
+    // 7종 타임프레임 전환 & 확대/축소/이동 버튼
+    document.querySelectorAll(".tf-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTimeframe = btn.dataset.tf;
+        chartPanOffset = 0;
+        document.querySelectorAll(".tf-btn").forEach(b => {
+          const on = b.dataset.tf === activeTimeframe;
+          b.className = `tf-btn py-1.5 rounded-lg text-[11px] font-bold border transition ${on ? "pill-active" : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"}`;
+        });
+        renderCharts(getActiveAsset());
+      });
+    });
+    document.getElementById("chartZoomInBtn").addEventListener("click", () => {
+      chartZoomCount = Math.max(20, chartZoomCount - 15);
+      renderCharts(getActiveAsset());
+    });
+    document.getElementById("chartZoomOutBtn").addEventListener("click", () => {
+      chartZoomCount = Math.min(160, chartZoomCount + 20);
+      renderCharts(getActiveAsset());
+    });
+    document.getElementById("chartResetZoomBtn").addEventListener("click", () => {
+      chartZoomCount = 70;
+      chartPanOffset = 0;
+      renderCharts(getActiveAsset());
+    });
+    document.getElementById("chartPanLeftBtn").addEventListener("click", () => {
+      chartPanOffset += 15;
+      renderCharts(getActiveAsset());
+    });
+    document.getElementById("chartPanRightBtn").addEventListener("click", () => {
+      chartPanOffset = Math.max(0, chartPanOffset - 15);
+      renderCharts(getActiveAsset());
+    });
+
     // 차트 토글
     document.getElementById("toggleBBBtn").addEventListener("click", (e) => {
       showBB = !showBB;
@@ -2304,7 +2572,7 @@
 
     // 초기 렌더링 + 실시간 시세 시작
     renderAll();
-    fetchUsdKrwRate().then(() => startLiveLoop());
+    fetchUsdKrwRate().then(() => { loadTop200CryptoCatalog(); startLiveLoop(); });
 
     (async function autoLoadLiveFeed() {
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
