@@ -1,0 +1,394 @@
+{
+  "scan_time": "2026-12-25 09:32 UTC",
+  "universe_counts": {
+    "SP100": 100,
+    "KOSPI": 100,
+    "KOSDAQ": 100,
+    "UPBIT": 100
+  },
+  "analyzed_count": 365,
+  "top_buy_recommendations": [
+    {
+      "ticker": "204270.KQ",
+      "name": "제이앤티씨",
+      "market": "KOSDAQ",
+      "asset_type": "stock",
+      "current_price": 24250.0,
+      "verdict_score": 77,
+      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
+      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +211.5%, 거래량비 1.51x)",
+      "sell_reasons": [],
+      "overbought_score": "2/4",
+      "macro_filter": {
+        "vix": 14.82,
+        "dxy": 106.06,
+        "us10y": 5.03,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 19245.3,
+        "weekly_20ma_slope": "+5.74%",
+        "regime": "상승 추세",
+        "rsi_14": 92.8,
+        "bb_pct_b": 90.8,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "3/4",
+        "count": 3,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 211.5,
+        "bb_squeeze": false,
+        "bb_width_percentile": 95.8,
+        "volume_asymmetry_ratio": 1.51,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 13068.4,
+        "entry_2": 11761.56,
+        "stop_loss": 9535.66,
+        "target_1": 27800.0,
+        "rr_ratio_at_entry1": 4.17,
+        "rr_ratio_now": 0.24,
+        "atr_14": 1483.93,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [],
+      "ai_briefing": "[오프라인 요약 모드 — GEMINI_API_KEY 미설정]\n종목: 204270.KQ (stock)\n현재가: 24250.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 211.5%, 거래량비 1.51x)\n1차 진입: 13068.4 | 손절: 9535.66 | 목표: 27800.0 (손익비 1:4.17)"
+    },
+    {
+      "ticker": "000250.KQ",
+      "name": "삼천당제약",
+      "market": "KOSDAQ",
+      "asset_type": "stock",
+      "current_price": 186700.0,
+      "verdict_score": 77,
+      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
+      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +0.7%, 거래량비 1.05x)",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 14.82,
+        "dxy": 106.06,
+        "us10y": 5.03,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 180111.0,
+        "weekly_20ma_slope": "+2.93%",
+        "regime": "상승 추세",
+        "rsi_14": 48.3,
+        "bb_pct_b": 24.0,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "3/4",
+        "count": 3,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 0.7,
+        "bb_squeeze": true,
+        "bb_width_percentile": 3.3,
+        "volume_asymmetry_ratio": 1.05,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 181002.8,
+        "entry_2": 162902.52,
+        "stop_loss": 145663.23,
+        "target_1": 257000.0,
+        "rr_ratio_at_entry1": 2.15,
+        "rr_ratio_now": 1.71,
+        "atr_14": 11492.86,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "적정가치 분석으로 제약주 47% 급락 피한 투자자들 - Investing.com 한국어 (Tue, 10 Nov 2026)"
+      ],
+      "ai_briefing": "[오프라인 요약 모드 — GEMINI_API_KEY 미설정]\n종목: 000250.KQ (stock)\n현재가: 186700.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 0.7%, 거래량비 1.05x)\n1차 진입: 181002.8 | 손절: 145663.23 | 목표: 257000.0 (손익비 1:2.15)"
+    },
+    {
+      "ticker": "ACN",
+      "name": "ACN",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 225.76,
+      "verdict_score": 70,
+      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 27.7), 손익비 1:1.72",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 14.82,
+        "dxy": 106.06,
+        "us10y": 5.03,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 212.9,
+        "weekly_20ma_slope": "+4.90%",
+        "regime": "상승 추세",
+        "rsi_14": 27.7,
+        "bb_pct_b": 32.8,
+        "panic_score": "1/4"
+      },
+      "accumulation_evidence": {
+        "score": "2/4",
+        "count": 2,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 57.1,
+        "bb_squeeze": false,
+        "bb_width_percentile": 46.7,
+        "volume_asymmetry_ratio": 1.07,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 209.82,
+        "entry_2": 188.84,
+        "stop_loss": 173.75,
+        "target_1": 271.76,
+        "rr_ratio_at_entry1": 1.72,
+        "rr_ratio_now": 0.88,
+        "atr_14": 10.06,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "Accenture plc 계절성 - CoinGlass (Sun, 20 Dec 2026)",
+        "교황청 ACN, 36만 후원자 모금으로 141개국 ‘고통받는 교회’ 지원 - 가톨릭신문 (Tue, 14 Jul 2026)",
+        "지난해 2400억 원 모금, 140개국 교회 도운 ACN - cpbc News (Wed, 08 Jul 2026)",
+        "액센추어(ACN), 2026 회계연도 4분기 실적 발표...주가 15.78%↑ - 인포스탁데일리 (Fri, 02 Oct 2026)",
+        "오늘의 Accenture PLC(ACN) 주식 뉴스 - TradingKey (Sun, 20 Dec 2026)",
+        "투자자들이 액센츄어(ACN)의 CEO 교체와 AI 파트너십에 어떻게 반응할까 - Simply Wall St (Sat, 12 Dec 2026)"
+      ],
+      "ai_briefing": "[오프라인 요약 모드 — GEMINI_API_KEY 미설정]\n종목: ACN (stock)\n현재가: 225.76 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 57.1%, 거래량비 1.07x)\n1차 진입: 209.82 | 손절: 173.75 | 목표: 271.76 (손익비 1:1.72)"
+    },
+    {
+      "ticker": "LIN",
+      "name": "LIN",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 508.25,
+      "verdict_score": 70,
+      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 34.5), 손익비 1:1.2",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 14.82,
+        "dxy": 106.06,
+        "us10y": 5.03,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 493.76,
+        "weekly_20ma_slope": "+0.36%",
+        "regime": "상승 추세",
+        "rsi_14": 34.5,
+        "bb_pct_b": 45.9,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "2/4",
+        "count": 2,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 70.6,
+        "bb_squeeze": false,
+        "bb_width_percentile": 94.2,
+        "volume_asymmetry_ratio": 1.04,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 481.93,
+        "entry_2": 433.74,
+        "stop_loss": 421.47,
+        "target_1": 554.22,
+        "rr_ratio_at_entry1": 1.2,
+        "rr_ratio_now": 0.53,
+        "atr_14": 8.18,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "Jeremy Lin \"크리스마스에 뛰는 건 큰 특권\"…NBA 크리스마스 경기 해설 - 懂球帝 (Fri, 25 Dec 2026)",
+        "미얀마 뉴스 - 양곤 봉제공장 Nay Shwe Lin, 2027년 1월 폐쇄 예정…노동자 약 500명 영향 - AD Shofar (Wed, 23 Dec 2026)",
+        "넷플릭스 영화 부문 수장 댄 린(Dan Lin), 대규모 임원진 구조조정 속 해고 - Hypebeast.KR (Tue, 20 Oct 2026)",
+        "엘모스, 차세대 유니버설 스마트 LIN 모터 컨트롤러 E523.62 - https://www.autoelectronics.co.kr/ (Fri, 28 Aug 2026)",
+        "[KHARN칸] [인터뷰] Sophia Lin 핀더 General Manager - 냉난방공조 신재생 녹색건축 전문저널 (Mon, 05 Oct 2026)",
+        "[ET포토] Lin Linn, 'Make Up Artist Award Asian Cultural Exchange상 수상' - 전자신문 (Sun, 22 Nov 2026)"
+      ],
+      "ai_briefing": "[오프라인 요약 모드 — GEMINI_API_KEY 미설정]\n종목: LIN (stock)\n현재가: 508.25 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 70.6%, 거래량비 1.04x)\n1차 진입: 481.93 | 손절: 421.47 | 목표: 554.22 (손익비 1:1.2)"
+    },
+    {
+      "ticker": "NEE",
+      "name": "NEE",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 83.95,
+      "verdict_score": 70,
+      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 37.1), 손익비 1:1.17",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 14.82,
+        "dxy": 106.06,
+        "us10y": 5.03,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 81.92,
+        "weekly_20ma_slope": "-0.68%",
+        "regime": "상승 추세",
+        "rsi_14": 37.1,
+        "bb_pct_b": 52.5,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "2/4",
+        "count": 2,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 177.1,
+        "bb_squeeze": false,
+        "bb_width_percentile": 83.3,
+        "volume_asymmetry_ratio": 0.84,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 78.35,
+        "entry_2": 70.52,
+        "stop_loss": 68.28,
+        "target_1": 90.1,
+        "rr_ratio_at_entry1": 1.17,
+        "rr_ratio_now": 0.39,
+        "atr_14": 1.49,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "[뉴스 수집 경고] HTTP Error 429: Too Many Requests"
+      ],
+      "ai_briefing": "[오프라인 요약 모드 — GEMINI_API_KEY 미설정]\n종목: NEE (stock)\n현재가: 83.95 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 177.1%, 거래량비 0.84x)\n1차 진입: 78.35 | 손절: 68.28 | 목표: 90.1 (손익비 1:1.17)"
+    },
+    {
+      "ticker": "MDLZ",
+      "name": "MDLZ",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 63.89,
+      "verdict_score": 70,
+      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 33.6), 손익비 1:1.15",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 14.82,
+        "dxy": 106.06,
+        "us10y": 5.03,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 63.2,
+        "weekly_20ma_slope": "+0.62%",
+        "regime": "상승 추세",
+        "rsi_14": 33.6,
+        "bb_pct_b": 36.5,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "2/4",
+        "count": 2,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 31.3,
+        "bb_squeeze": false,
+        "bb_width_percentile": 86.7,
+        "volume_asymmetry_ratio": 0.9,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 61.14,
+        "entry_2": 55.03,
+        "stop_loss": 53.14,
+        "target_1": 70.31,
+        "rr_ratio_at_entry1": 1.15,
+        "rr_ratio_now": 0.6,
+        "atr_14": 1.26,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 이익전망 - 초이스스탁US (Mon, 21 Dec 2026)",
+        "몬델리즈인터내셔널(MDLZ.N) 3분기 실적 예상치 상회..코코아 수급 여건 우호적 By 알파경제 alphabiz - Investing.com 한국어 (Wed, 23 Dec 2026)",
+        "몬델리즈 인터내셔널 MDLZ 주가와 핵심 뉴스 | 리틀빗 - 데일리바이트 (Fri, 21 Aug 2026)",
+        "배당주 찾는다면 지금 볼 미국 필수소비재 가치주 3선 - Simply Wall St (Sat, 26 Sep 2026)",
+        "몬델레즈 인터내셔널(MDLZ), 긍정적인 판매량 성장 흐름 유지 전망 - 인포스탁데일리 (Fri, 22 Dec 2023)",
+        "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 개요 - 초이스스탁US (Fri, 30 Apr 2021)"
+      ],
+      "ai_briefing": "[오프라인 요약 모드 — GEMINI_API_KEY 미설정]\n종목: MDLZ (stock)\n현재가: 63.89 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 31.3%, 거래량비 0.9x)\n1차 진입: 61.14 | 손절: 53.14 | 목표: 70.31 (손익비 1:1.15)"
+    }
+  ],
+  "portfolio_sell_alerts": [
+    {
+      "ticker": "GOOGL",
+      "name": "알파벳 Class A",
+      "market": "SP100",
+      "avg_price": 305.0,
+      "current_price": 292.91,
+      "pnl_pct": -3.96,
+      "sell_reasons": [
+        "100일선 하회 및 주봉 추세 하락(-2.85%) → 비중 축소"
+      ],
+      "action": "분할 익절 / 비중 축소"
+    },
+    {
+      "ticker": "005930.KS",
+      "name": "삼성전자",
+      "market": "KOSPI",
+      "avg_price": 68500.0,
+      "current_price": 183700.0,
+      "pnl_pct": 168.18,
+      "sell_reasons": [
+        "100일선 하회 및 주봉 추세 하락(-4.09%) → 비중 축소"
+      ],
+      "action": "분할 익절 / 비중 축소"
+    },
+    {
+      "ticker": "KRW-ETH",
+      "name": "이더리움",
+      "market": "UPBIT",
+      "avg_price": 4200000.0,
+      "current_price": 2151000.0,
+      "pnl_pct": -48.79,
+      "sell_reasons": [
+        "200일선 하회 및 주봉 추세 하락(-3.31%) → 비중 축소",
+        "손실 -48.8% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
+      ],
+      "action": "분할 익절 / 비중 축소"
+    }
+  ]
+}
