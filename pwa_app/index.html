@@ -53,7 +53,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v5</span></h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v6</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -432,9 +432,13 @@
 
         <!-- 차트 하단: 프로 차트 분석 기반 7단계 매수·손절·익절 라인 (매물대·피봇·피보나치·ATR 실전 산출) -->
         <div class="pt-1.5 space-y-2">
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="text-[11px] font-bold text-slate-200">실전 차트 분석 라인 (피봇·매물대·피보나치·ATR)</span>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 px-1">
+            <span class="text-[11px] font-bold text-slate-200">5대 기법 중첩 분석 (지지·저항 · 이평 · 엘리엇 · 피보나치 · 매물대)</span>
             <span id="priceSourceBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">바이낸스 차트 연동</span>
+          </div>
+          <div id="elliottWaveBanner" class="rounded-lg bg-indigo-950/35 border border-indigo-500/35 px-2.5 py-1.5 text-[11px] text-indigo-200 flex items-center justify-between gap-2">
+            <span id="elliottWaveText" class="font-semibold truncate">🌊 엘리엇 파동 분석 중...</span>
+            <span id="confluenceSummary" class="text-[10px] text-indigo-300/90 shrink-0">중첩 검증</span>
           </div>
           <!-- 매수 1·2·3차 + 최종 손절 -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -1634,6 +1638,84 @@
     // 2) 차트 고수 실전 분석 엔진 (스윙 피봇 + 거래량 매물대 + 피보나치 + ATR + 이평선)
     //    → 1·2·3차 매수 / 최종 손절 / 1·2·3차 익절 (절대 음수 불가, 타임프레임별 자동 최적화)
     // =========================================================================
+    // ZigZag 기반 엘리엇 파동(상승 1~5파 / 조정 A-B-C파) 자동 판별 및 투영가 산출
+    function detectElliottWave(sliceC, atr) {
+      const n = sliceC.length;
+      if (n < 15) {
+        return { label: "🌊 파동 형성 초기 (횡보/매집 구간)", targets: [], supports: [] };
+      }
+      // ATR 기반 스윙 전환점(ZigZag) 추출
+      const thresh = Math.max(atr * 1.4, sliceC[n - 1].c * 0.02);
+      const pivots = [];
+      let dir = 0; // 1 = up, -1 = down
+      let lastIdx = 0, lastVal = sliceC[0].c;
+
+      for (let i = 1; i < n; i++) {
+        const h = sliceC[i].h, l = sliceC[i].l;
+        if (dir === 0) {
+          if (h - lastVal >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "L" }); dir = 1; lastIdx = i; lastVal = h; }
+          else if (lastVal - l >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "H" }); dir = -1; lastIdx = i; lastVal = l; }
+        } else if (dir === 1) {
+          if (h > lastVal) { lastIdx = i; lastVal = h; }
+          else if (lastVal - l >= thresh) {
+            pivots.push({ idx: lastIdx, price: lastVal, type: "H" });
+            dir = -1; lastIdx = i; lastVal = l;
+          }
+        } else {
+          if (l < lastVal) { lastIdx = i; lastVal = l; }
+          else if (h - lastVal >= thresh) {
+            pivots.push({ idx: lastIdx, price: lastVal, type: "L" });
+            dir = 1; lastIdx = i; lastVal = h;
+          }
+        }
+      }
+      pivots.push({ idx: lastIdx, price: lastVal, type: dir === 1 ? "H" : "L" });
+
+      const curr = sliceC[n - 1].c;
+      const supports = [];
+      const targets = [];
+
+      if (pivots.length < 3) {
+        return { label: "🌊 엘리엇 파동: 방향성 응축(박스권 횡보)", supports, targets };
+      }
+
+      const pLast = pivots[pivots.length - 1];
+      const pPrev = pivots[pivots.length - 2];
+      const pPrev2 = pivots[pivots.length - 3];
+      const waveLen = Math.abs(pPrev.price - pPrev2.price);
+
+      // 최근 구조가 상승 추세(저점 상승 또는 상승 충격파)인지 조정파(A-B-C)인지 판별
+      if (pPrev2.type === "L" && pPrev.type === "H") {
+        // 상승 파동 후 눌림(2파 또는 4파 진행 중)
+        const retrace = (pPrev.price - curr) / Math.max(waveLen, 0.0001);
+        const isDeep = retrace >= 0.5;
+        const label = isDeep
+          ? "🌊 엘리엇: 상승 2파 심층 눌림 (3파 강세 준비)"
+          : "🌊 엘리엇: 상승 4파 건전 조정 (5파 돌파 대기)";
+        // 2파/4파 핵심 지지(0.382 / 0.618 되돌림) & 3파/5파 확장 목표(1.272 / 1.618)
+        supports.push({ price: pPrev.price - waveLen * 0.382, tag: "엘리엇 4파 지지", score: 2.9 });
+        supports.push({ price: pPrev.price - waveLen * 0.618, tag: "엘리엇 2파 지지", score: 3.1 });
+        targets.push({ price: pLast.price + waveLen * 1.0,   tag: "엘리엇 1:1 목표", score: 2.8 });
+        targets.push({ price: pLast.price + waveLen * 1.272, tag: "엘리엇 3파 확장", score: 3.1 });
+        targets.push({ price: pLast.price + waveLen * 1.618, tag: "엘리엇 1.618 확장", score: 2.9 });
+        return { label, supports, targets };
+      } else if (pPrev2.type === "H" && pPrev.type === "L") {
+        // 하락 A파 → 반등 B파 → C파 조정 진행 또는 반등 전환
+        const bounce = (curr - pPrev.price) / Math.max(waveLen, 0.0001);
+        const label = bounce < 0.382
+          ? "🌊 엘리엇: 조정 C파 바닥 탐색 구간 (분할 매집)"
+          : "🌊 엘리엇: 조정 B파 반등 저항 구간 (1차 익절 주의)";
+        // C파 1:1 / 1.272 하단 지지 + B파 되돌림 저항(0.382 / 0.618)
+        supports.push({ price: pLast.price - waveLen * 0.618, tag: "엘리엇 C파 0.618", score: 2.8 });
+        supports.push({ price: pLast.price - waveLen * 1.0,   tag: "엘리엇 C파 1:1 바닥", score: 3.1 });
+        targets.push({ price: pPrev.price + waveLen * 0.382,  tag: "엘리엇 B파 저항", score: 2.8 });
+        targets.push({ price: pPrev.price + waveLen * 0.618,  tag: "엘리엇 B파 0.618", score: 3.0 });
+        targets.push({ price: pPrev2.price,                   tag: "엘리엇 A파 기점", score: 2.9 });
+        return { label, supports, targets };
+      }
+      return { label: "🌊 엘리엇 파동: 추세 전환 탐색 구간", supports, targets };
+    }
+
     function computeProTradeLevels(candles, volumes, ma20Arr, ma40wArr, tf, currency) {
       const n = candles.length;
       const last = candles[n - 1];
@@ -1641,26 +1723,26 @@
       const decimals = currency === "₩" ? (curr < 10 ? 2 : (curr < 100 ? 1 : 0)) : (curr < 10 ? 4 : 2);
       const rN = (v) => Number(Math.max(v, currency === "₩" ? (curr < 10 ? 0.01 : 1) : 0.0001).toFixed(decimals));
 
-      // 타임프레임별 활성 분석 구간 (월봉에서 5년 전 30만원 거품이 현재 580원 분석을 망치지 않도록)
       const lookbackMap = { "15m": 96, "30m": 96, "1h": 120, "4h": 100, "1d": 90, "1w": 52, "1M": 24 };
       const lb = Math.min(n, lookbackMap[tf] || 90);
       const sliceC = candles.slice(n - lb);
       const sliceV = (volumes && volumes.length === n) ? volumes.slice(n - lb) : sliceC.map(() => 1);
 
-      // 1) ATR(14) 실전 변동성 계산
+      // 1) ATR(14) 실전 변동성
       const trs = [];
       for (let i = Math.max(1, n - 20); i < n; i++) {
         const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
         trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
       }
       const rawAtr = trs.length ? trs.reduce((a, b) => a + b, 0) / trs.length : curr * 0.04;
-      // 변동성 상·하한 안전 클램프 (타임프레임별 실전 매매 범위)
       const atrMinPct = { "15m": 0.004, "30m": 0.006, "1h": 0.009, "4h": 0.015, "1d": 0.025, "1w": 0.045, "1M": 0.07 }[tf] || 0.025;
       const atrMaxPct = { "15m": 0.020, "30m": 0.028, "1h": 0.038, "4h": 0.055, "1d": 0.085, "1w": 0.115, "1M": 0.14 }[tf] || 0.085;
       const atr = Math.max(curr * atrMinPct, Math.min(rawAtr, curr * atrMaxPct));
 
-      // 2) 스윙 피봇 고점/저점 탐색 (좌우 3봉 기준)
-      const pivotLows = [], pivotHighs = [];
+      const supportCandidates = [];
+      const resistCandidates = [];
+
+      // 2) 스윙 피봇 지지·저항선 (좌우 3봉)
       const w = sliceC.length >= 20 ? 3 : 2;
       for (let i = w; i < sliceC.length - w; i++) {
         let isLow = true, isHigh = true;
@@ -1668,11 +1750,11 @@
           if (sliceC[i].l > sliceC[i - k].l || sliceC[i].l > sliceC[i + k].l) isLow = false;
           if (sliceC[i].h < sliceC[i - k].h || sliceC[i].h < sliceC[i + k].h) isHigh = false;
         }
-        if (isLow && sliceC[i].l > 0) pivotLows.push({ price: sliceC[i].l, reason: "직전 스윙 저점 지지", score: 3 });
-        if (isHigh && sliceC[i].h > 0) pivotHighs.push({ price: sliceC[i].h, reason: "직전 스윙 고점 저항", score: 3 });
+        if (isLow && sliceC[i].l > 0) supportCandidates.push({ price: sliceC[i].l, tag: "지지선", score: 3.0 });
+        if (isHigh && sliceC[i].h > 0) resistCandidates.push({ price: sliceC[i].h, tag: "저항선", score: 3.0 });
       }
 
-      // 3) 거래량 매물대 프로파일 (Volume Profile 24구간)
+      // 3) 거래량 매물대 (Volume Profile 24구간)
       const activeLow = Math.min(...sliceC.map(c => c.l));
       const activeHigh = Math.max(...sliceC.map(c => c.h));
       const range = Math.max(activeHigh - activeLow, atr * 2);
@@ -1684,101 +1766,111 @@
         binVol[b] += (sliceV[idx] || 1);
       });
       const avgVol = binVol.reduce((a, b) => a + b, 0) / bins;
-      const volSupports = [], volResists = [];
       for (let b = 0; b < bins; b++) {
         if (binVol[b] >= avgVol * 1.25) {
           const midP = activeLow + ((b + 0.5) / bins) * range;
-          if (midP < curr) volSupports.push({ price: midP, reason: "거래량 매물대 지지", score: 2.8 });
-          else if (midP > curr) volResists.push({ price: midP, reason: "거래량 매물대 저항", score: 2.8 });
+          if (midP < curr) supportCandidates.push({ price: midP, tag: "매물대", score: 2.8 });
+          else if (midP > curr) resistCandidates.push({ price: midP, tag: "매물대", score: 2.8 });
         }
       }
 
-      // 4) 피보나치 되돌림 & 확장 + 이동평균선(20선·40주선) 후보 수집
+      // 4) 엘리엇 파동 자동 감지 및 파동 목표/지지 추가
+      const elliott = detectElliottWave(sliceC, atr);
+      elliott.supports.forEach(x => { if (x.price > 0 && x.price < curr) supportCandidates.push(x); });
+      elliott.targets.forEach(x => { if (x.price > curr) resistCandidates.push(x); });
+
+      // 5) 피보나치 되돌림 & 확장 (0.382 / 0.5 / 0.618 / 0.786 / 1.272)
       const recentSwingLow = Math.min(...sliceC.slice(-Math.min(30, sliceC.length)).map(c => c.l));
       const recentSwingHigh = Math.max(...sliceC.slice(-Math.min(30, sliceC.length)).map(c => c.h));
       const leg = Math.max(recentSwingHigh - recentSwingLow, atr * 2);
-
-      const supportCandidates = [...pivotLows, ...volSupports];
-      const resistCandidates = [...pivotHighs, ...volResists];
+      [
+        { p: recentSwingHigh - leg * 0.382, tag: "피보0.382" },
+        { p: recentSwingHigh - leg * 0.5,   tag: "피보0.5" },
+        { p: recentSwingHigh - leg * 0.618, tag: "피보0.618" },
+        { p: recentSwingHigh - leg * 0.786, tag: "피보0.786" },
+        { p: recentSwingLow,                tag: "전저점" }
+      ].forEach(x => { if (x.p > 0 && x.p < curr) supportCandidates.push({ price: x.p, tag: x.tag, score: 2.5 }); });
 
       [
-        { p: recentSwingHigh - leg * 0.382, r: "피보 0.382 되돌림" },
-        { p: recentSwingHigh - leg * 0.5,   r: "피보 0.500 중심선" },
-        { p: recentSwingHigh - leg * 0.618, r: "피보 0.618 황금비" },
-        { p: recentSwingHigh - leg * 0.786, r: "피보 0.786 심층 지지" },
-        { p: recentSwingLow,                r: "최근 구간 전저점" }
-      ].forEach(x => {
-        if (x.p > 0 && x.p < curr) supportCandidates.push({ price: x.p, reason: x.r, score: 2.2 });
+        { p: recentSwingLow + leg * 0.382,  tag: "피보0.382" },
+        { p: recentSwingLow + leg * 0.5,    tag: "피보0.5" },
+        { p: recentSwingLow + leg * 0.618,  tag: "피보0.618" },
+        { p: recentSwingHigh,               tag: "전고점" },
+        { p: recentSwingHigh + leg * 0.272, tag: "피보1.272" }
+      ].forEach(x => { if (x.p > curr) resistCandidates.push({ price: x.p, tag: x.tag, score: 2.5 }); });
+
+      // 6) 다중 이동평균선 (20선 · 60선 · 120선 · 40주선)
+      const closesAll = candles.map(c => c.c);
+      const calcMa = (len) => {
+        if (closesAll.length < Math.min(len, 10)) return null;
+        const sl = closesAll.slice(-len);
+        return sl.reduce((a, b) => a + b, 0) / sl.length;
+      };
+      const maList = [
+        { val: ma20Arr && ma20Arr.length ? ma20Arr[ma20Arr.length - 1] : calcMa(20), tag: "20선", score: 2.6 },
+        { val: calcMa(60),  tag: "60선",  score: 2.7 },
+        { val: calcMa(120), tag: "120선", score: 2.8 },
+        { val: ma40wArr && ma40wArr.length ? ma40wArr[ma40wArr.length - 1] : null, tag: "40주선", score: 3.3 }
+      ];
+      maList.forEach(m => {
+        if (m.val && m.val > 0) {
+          if (m.val < curr) supportCandidates.push({ price: m.val, tag: m.tag, score: m.score });
+          else if (m.val > curr) resistCandidates.push({ price: m.val, tag: m.tag, score: m.score });
+        }
       });
 
-      [
-        { p: recentSwingLow + leg * 0.382, r: "피보 0.382 반등 저항" },
-        { p: recentSwingLow + leg * 0.5,   r: "피보 0.500 중심 저항" },
-        { p: recentSwingLow + leg * 0.618, r: "피보 0.618 반등 목표" },
-        { p: recentSwingHigh,              r: "최근 스윙 고점" },
-        { p: recentSwingHigh + leg * 0.272, r: "피보 1.272 추세 확장" }
-      ].forEach(x => {
-        if (x.p > curr) resistCandidates.push({ price: x.p, reason: x.r, score: 2.2 });
-      });
-
-      const lastMa20 = ma20Arr && ma20Arr.length ? ma20Arr[ma20Arr.length - 1] : null;
-      const lastMa40w = ma40wArr && ma40wArr.length ? ma40wArr[ma40wArr.length - 1] : null;
-      if (lastMa20 && lastMa20 > 0) {
-        if (lastMa20 < curr) supportCandidates.push({ price: lastMa20, reason: "20선 동적 지지", score: 2.6 });
-        else if (lastMa20 > curr) resistCandidates.push({ price: lastMa20, reason: "20선 단기 저항", score: 2.6 });
-      }
-      if (lastMa40w && lastMa40w > 0) {
-        if (lastMa40w < curr) supportCandidates.push({ price: lastMa40w, reason: "40주선 장기 지지", score: 3.2 });
-        else if (lastMa40w > curr) resistCandidates.push({ price: lastMa40w, reason: "40주선 핵심 저항", score: 3.2 });
-      }
-
-      // 5) 구간별 최적 지지선(1·2·3차 매수) 선택 (중첩 시 가점, 없으면 ATR 구조 기반)
-      function pickBest(cands, minP, maxP, fallbackPrice, fallbackReason) {
+      // 7) 다중 중첩(Confluence) 점수화 — 2개 이상 기법이 겹치는 가격대 최우선 선택 + 근거 조합 표시
+      let totalConfluenceHits = 0;
+      function pickConfluence(cands, minP, maxP, fallbackPrice, fallbackReason) {
         const valid = cands.filter(c => c.price >= minP && c.price <= maxP);
-        if (!valid.length) return { price: rN(fallbackPrice), reason: fallbackReason };
-        // 근접 후보 중첩 가점 계산
-        let best = valid[0], bestScore = -1;
+        if (!valid.length) return { price: rN(fallbackPrice), reason: fallbackReason, hits: 1 };
+
+        let best = valid[0], bestScore = -1, bestTags = [valid[0].tag];
         valid.forEach(c => {
-          const confluence = valid.filter(o => Math.abs(o.price - c.price) <= atr * 0.45).length;
-          const total = c.score + (confluence - 1) * 1.1;
-          if (total > bestScore) { bestScore = total; best = c; }
+          const cluster = valid.filter(o => Math.abs(o.price - c.price) <= atr * 0.5);
+          const uniqueTags = Array.from(new Set(cluster.map(o => o.tag)));
+          const score = c.score + (uniqueTags.length - 1) * 1.8;
+          if (score > bestScore) {
+            bestScore = score;
+            best = c;
+            bestTags = uniqueTags;
+          }
         });
-        return { price: rN(best.price), reason: best.reason };
+        if (bestTags.length >= 2) totalConfluenceHits++;
+        const label = bestTags.length >= 2
+          ? `${bestTags.slice(0, 2).join("+")} (${bestTags.length}중 중첩)`
+          : `${bestTags[0]} 근거`;
+        return { price: rN(best.price), reason: label, hits: bestTags.length };
       }
 
-      // 1차 매수: 현재가 대비 -0.5*ATR ~ -1.5*ATR
+      // 1·2·3차 매수 + 최종 손절 (절대 음수 불가, 엄격한 순서 보장)
       const b1Max = curr - Math.max(atr * 0.45, curr * 0.008);
       const b1Min = Math.max(curr * 0.80, curr - atr * 1.5);
-      const buy1 = pickBest(supportCandidates, b1Min, b1Max, Math.min(b1Max, curr - atr * 0.85), "눌림목 1차 지지 (ATR)");
+      const buy1 = pickConfluence(supportCandidates, b1Min, b1Max, Math.min(b1Max, curr - atr * 0.85), "1차 눌림목 (ATR)");
 
-      // 2차 매수: 1차 매수 대비 -0.6*ATR ~ -1.7*ATR (항상 1차 매수보다 낮음)
       const b2Max = buy1.price - Math.max(atr * 0.55, curr * 0.012);
       const b2Min = Math.max(buy1.price * 0.78, buy1.price - atr * 1.7);
-      const buy2 = pickBest(supportCandidates, b2Min, b2Max, Math.max(b2Min, Math.min(b2Max, buy1.price - atr * 1.05)), "핵심 매물대 2차 지지");
+      const buy2 = pickConfluence(supportCandidates, b2Min, b2Max, Math.max(b2Min, Math.min(b2Max, buy1.price - atr * 1.05)), "2차 지지대 (ATR)");
 
-      // 3차 매수: 2차 매수 대비 -0.6*ATR ~ -1.8*ATR (항상 2차 매수보다 낮고 양수 보장)
       const b3Max = buy2.price - Math.max(atr * 0.55, curr * 0.015);
       const b3Min = Math.max(buy2.price * 0.76, buy2.price - atr * 1.8);
-      const buy3 = pickBest(supportCandidates, b3Min, b3Max, Math.max(b3Min, Math.min(b3Max, buy2.price - atr * 1.1)), "최종 방어 전저점 지지");
+      const buy3 = pickConfluence(supportCandidates, b3Min, b3Max, Math.max(b3Min, Math.min(b3Max, buy2.price - atr * 1.1)), "3차 최종 방어선");
 
-      // 최종 손절: 3차 매수 하단 구조 이탈 (항상 3차 매수보다 낮고 절대 음수 불가)
       const stopRaw = Math.max(buy3.price * 0.80, Math.min(buy3.price * 0.96, buy3.price - atr * 0.75));
-      const stop = { price: rN(stopRaw), reason: "전저점 이탈 + ATR 손절" };
+      const stop = { price: rN(stopRaw), reason: "전저점·파동 이탈 손절" };
 
-      // 1차 익절: 현재가 대비 +0.9*ATR ~ +2.4*ATR
+      // 1·2·3차 익절
       const t1Min = curr + Math.max(atr * 0.9, curr * 0.015);
       const t1Max = curr + atr * 2.4;
-      const tp1 = pickBest(resistCandidates, t1Min, t1Max, curr + atr * 1.5, "단기 저항선 1차 익절");
+      const tp1 = pickConfluence(resistCandidates, t1Min, t1Max, curr + atr * 1.5, "1차 저항 목표");
 
-      // 2차 익절: 1차 익절 대비 +1.0*ATR ~ +2.8*ATR
       const t2Min = tp1.price + Math.max(atr * 1.0, curr * 0.02);
       const t2Max = tp1.price + atr * 2.8;
-      const tp2 = pickBest(resistCandidates, t2Min, t2Max, tp1.price + atr * 1.8, "중기 매물대 2차 익절");
+      const tp2 = pickConfluence(resistCandidates, t2Min, t2Max, tp1.price + atr * 1.8, "2차 중기 저항");
 
-      // 3차 익절: 2차 익절 대비 +1.2*ATR ~ +3.6*ATR
       const t3Min = tp2.price + Math.max(atr * 1.2, curr * 0.025);
       const t3Max = tp2.price + atr * 3.6;
-      const tp3 = pickBest(resistCandidates, t3Min, t3Max, tp2.price + atr * 2.2, "추세 확장 3차 목표");
+      const tp3 = pickConfluence(resistCandidates, t3Min, t3Max, tp2.price + atr * 2.2, "3차 추세 확장");
 
       const pct = (p) => {
         const d = ((p / curr) - 1) * 100;
@@ -1786,6 +1878,8 @@
       };
 
       return {
+        elliottLabel: elliott.label,
+        confluenceSummary: totalConfluenceHits > 0 ? `다중 중첩 ${totalConfluenceHits}구간 포착` : "구조·ATR 기준 산출",
         buy1: { ...buy1, pct: pct(buy1.price) },
         buy2: { ...buy2, pct: pct(buy2.price) },
         buy3: { ...buy3, pct: pct(buy3.price) },
@@ -2132,6 +2226,10 @@
       setCard("proTp1",  pro.tp1);
       setCard("proTp2",  pro.tp2);
       setCard("proTp3",  pro.tp3);
+      const ewEl = document.getElementById("elliottWaveText");
+      const cfEl = document.getElementById("confluenceSummary");
+      if (ewEl && pro.elliottLabel) ewEl.textContent = pro.elliottLabel;
+      if (cfEl && pro.confluenceSummary) cfEl.textContent = pro.confluenceSummary;
 
       // 최신 캔들 OHLC 기본 표시
       const lastCd = s.candles[s.candles.length - 1];
