@@ -70,7 +70,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v15</span></h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v17</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -433,7 +433,7 @@
           <div id="ohlcStrip" class="text-slate-300 font-medium truncate">캔들을 터치하면 시·고·저·종이 여기에 표시됩니다</div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="inline-flex items-center gap-1 font-bold" style="color:#39ff14;"><span class="w-2.5 h-0.5 rounded-full inline-block" style="background:#39ff14;box-shadow:0 0 6px #39ff14;"></span>40주선</span>
-            <span class="text-cyan-300 font-bold">━과거파동</span><span class="text-fuchsia-300 font-bold">┄미래예상</span><span class="text-amber-400 font-semibold">20선</span>
+            <span class="text-cyan-300 font-bold">━과거파동</span><span class="text-fuchsia-300 font-bold">┄메인경로</span><span class="text-slate-400 font-semibold">┄대안</span><span class="text-amber-400 font-semibold">20선</span>
           </div>
         </div>
 
@@ -467,8 +467,9 @@
         <!-- v14: 파동 꼭짓점 클릭 시 매억남식 실전 해설 & 공부 코치 패널 -->
         <div id="waveCoachPanel" class="rounded-xl bg-slate-900/95 border border-cyan-500/40 p-3 space-y-2 shadow-lg">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-xs font-extrabold text-cyan-300">🎓 매억남 파동 해설 코치</span>
+              <span id="coachScaleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">중파동</span>
               <span id="coachSelectedTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">현재 파동</span>
             </div>
             <span id="coachMacroBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">상위 추세 점검</span>
@@ -2444,27 +2445,113 @@
     let lastChartPro = null;
     let chartRafPending = false;
 
-    // v14: 타임프레임 전체 캔들에 파동을 영구 고정하는 엔진 (확대·축소·이동 시 절대 흔들리지 않음!)
+    // =========================================================================
+    // v17: 프랙탈 타임프레임별(대파동·중파동·소파동) 엘리엇 파동 엔진
+    //      - 4가지 실제 국면 자동 판별 (하락진행/상승진행/고점완성/바닥완성)
+    //      - 현재가 억지 꺾임 ZERO (직전 변곡점에서 현재가를 자연스럽게 통과)
+    //      - 메인 시나리오(진한 점선) + 대안 시나리오(흐린 점선) 동시 작도
+    // =========================================================================
     let selectedWaveId = "CURRENT";
-    let renderedWaveHitboxes = []; // [{ id, px, py, radius, meta }]
+    let renderedWaveHitboxes = [];
 
-    function computeLockedTimeframeWaves(fullS, pro, a) {
+    function getTimeframeFractalConfig(tf) {
+      if (tf === "1M") {
+        return {
+          tier: "macro", scaleName: "🏔️ 월봉 대파동 (장기 사이클)",
+          cycleBars: 60, atrMult: 1.65, minSwingPct: 0.14, tailPct: 0.08,
+          tradeStyle: "장기 현물 분할매집 · 대세 사이클 판별"
+        };
+      }
+      if (tf === "1w") {
+        return {
+          tier: "macro", scaleName: "🏔️ 주봉 대파동 (중장기 사이클)",
+          cycleBars: 120, atrMult: 1.45, minSwingPct: 0.09, tailPct: 0.06,
+          tradeStyle: "중장기 현물 분할매집 · 40주선 추세 판별"
+        };
+      }
+      if (tf === "1d") {
+        return {
+          tier: "swing", scaleName: "🌊 일봉 중파동 (스윙 · 추세)",
+          cycleBars: 130, atrMult: 1.20, minSwingPct: 0.055, tailPct: 0.04,
+          tradeStyle: "스윙 매매 · 365일선 & 일봉 ATR(14) 2% 비중"
+        };
+      }
+      if (tf === "4h") {
+        return {
+          tier: "swing", scaleName: "🌊 4시간 중파동 (단기 스윙)",
+          cycleBars: 110, atrMult: 1.10, minSwingPct: 0.032, tailPct: 0.025,
+          tradeStyle: "스윙 타점 · 4시간 RSI 다이버전스 & 채널 매매"
+        };
+      }
+      if (tf === "1h") {
+        return {
+          tier: "micro", scaleName: "🔍 1시간 소파동 (데이 트레이딩)",
+          cycleBars: 90, atrMult: 0.92, minSwingPct: 0.015, tailPct: 0.012,
+          tradeStyle: "단타 진입 · 타이트한 손절(1~2%) · 0.382 반익절"
+        };
+      }
+      if (tf === "30m") {
+        return {
+          tier: "micro", scaleName: "🔍 30분 소파동 (정밀 단타)",
+          cycleBars: 80, atrMult: 0.85, minSwingPct: 0.010, tailPct: 0.008,
+          tradeStyle: "단타 정밀 타점 · 손절 1~1.5% · 빠른 반익절"
+        };
+      }
+      return {
+        tier: "micro", scaleName: "🔍 15분 소파동 (초단타 진입)",
+        cycleBars: 70, atrMult: 0.78, minSwingPct: 0.007, tailPct: 0.006,
+        tradeStyle: "세부 1-5파 진입 · 손절 1% 이내 · 0.382 본절 잠금"
+      };
+    }
+
+    function extractFractalZigZag(candles, atr, cfg) {
+      const n = candles.length;
+      if (n < 10) return [];
+      const curr = candles[n - 1].c;
+      const thresh = Math.max(atr * cfg.atrMult, curr * cfg.minSwingPct);
+      const pivots = [];
+      let dir = 0, lastIdx = 0, lastVal = candles[0].c;
+
+      for (let i = 1; i < n; i++) {
+        const c = candles[i];
+        const h = (c.h - Math.max(c.o, c.c)) > atr * 2.5 ? Math.max(c.o, c.c) : c.h;
+        const l = (Math.min(c.o, c.c) - c.l) > atr * 2.5 ? Math.min(c.o, c.c) : c.l;
+        if (dir === 0) {
+          if (h - lastVal >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "L" }); dir = 1; lastIdx = i; lastVal = h; }
+          else if (lastVal - l >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "H" }); dir = -1; lastIdx = i; lastVal = l; }
+        } else if (dir === 1) {
+          if (h > lastVal) { lastIdx = i; lastVal = h; }
+          else if (lastVal - l >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "H" }); dir = -1; lastIdx = i; lastVal = l; }
+        } else {
+          if (l < lastVal) { lastIdx = i; lastVal = l; }
+          else if (h - lastVal >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "L" }); dir = 1; lastIdx = i; lastVal = h; }
+        }
+      }
+      pivots.push({ idx: lastIdx, price: lastVal, type: dir === 1 ? "H" : "L" });
+      return pivots;
+    }
+
+    function computeLockedTimeframeWaves(fullS, pro, a, tfOverride) {
+      const tf = tfOverride || activeTimeframe;
+      const cfg = getTimeframeFractalConfig(tf);
       const candles = fullS.candles;
       const n = candles.length;
-      if (!candles || n < 12) return { pivots: [], futurePts: [], isDownMacro: true };
+      if (!candles || n < 12) return { pivots: [], activeLabeled: [], futurePts: [], altPts: [], cfg, phase: "FALLING_IN_PROGRESS", phaseLabel: "분석 대기", isDownMacro: true };
 
-      // 전체 타임프레임 ATR(14~50) 기반 주요 변곡점 1회 추출 (확대/축소와 무관!)
-      const recentForAtr = candles.slice(-Math.min(100, n));
+      const recentForAtr = candles.slice(-Math.min(cfg.cycleBars, n));
       const trSum = recentForAtr.slice(1).reduce((acc, c, i) => {
         const pc = recentForAtr[i].c;
         return acc + Math.max(c.h - c.l, Math.abs(c.h - pc), Math.abs(c.l - pc));
       }, 0);
-      const baseAtr = Math.max(candles[n - 1].c * 0.015, trSum / Math.max(recentForAtr.length - 1, 1));
-      const allPivots = extractMajorZigZag(candles, baseAtr * 1.45);
-      if (allPivots.length < 2) return { pivots: [], futurePts: [], isDownMacro: true };
+      const baseAtr = Math.max(candles[n - 1].c * 0.005, trSum / Math.max(recentForAtr.length - 1, 1));
+      const rawPivots = extractFractalZigZag(candles, baseAtr, cfg);
+      // 현재 진행 중인 마지막 캔들(n-1, n-2)은 확정 꼭짓점이 아니므로 제외 → 직전 실제 변곡점에서 현재가를 통과하게!
+      const allPivots = (rawPivots.length >= 3 && rawPivots[rawPivots.length - 1].idx >= n - 2)
+        ? rawPivots.slice(0, -1)
+        : rawPivots;
+      if (allPivots.length < 2) return { pivots: [], activeLabeled: [], futurePts: [], altPts: [], cfg, phase: "FALLING_IN_PROGRESS", phaseLabel: "파동 탐색", isDownMacro: true };
 
-      // 최근 주요 사이클(마지막 120~180봉 내)의 최고점·최저점을 기준 기점(0)으로 고정
-      const cycleStartIdx = Math.max(0, n - (activeTimeframe === "1M" ? 36 : (activeTimeframe === "1w" ? 80 : 140)));
+      const cycleStartIdx = Math.max(0, n - cfg.cycleBars);
       let anchorStartPivot = allPivots.findIndex(p => p.idx >= cycleStartIdx);
       if (anchorStartPivot < 0) anchorStartPivot = 0;
 
@@ -2476,19 +2563,15 @@
       });
       const isDownMacro = cyclePivots[maxPos].idx < cyclePivots[minPos].idx;
 
-      // 1) 기준 기점 이전의 과거 변곡점들도 선이 끊기지 않도록 모두 보존 ("과거" 라벨)
       const absAnchorPos = anchorStartPivot + (isDownMacro ? maxPos : minPos);
       const earlierPivots = allPivots.slice(0, absAnchorPos).map((p, idx) => ({
-        ...p,
-        id: `PAST_${idx}`,
-        lbl: p.type === "H" ? "과거고점" : "과거저점",
-        role: "past_history",
-        fibRatio: null
+        ...p, id: `PAST_${idx}`, lbl: p.type === "H" ? "과거고점" : "과거저점", role: "past_history", fibRatio: null
       }));
 
-      // 2) 기준 기점 이후 활성 사이클에 매억남 엘리엇 파동 규칙(1·4파 비중첩 + 최대 반등파 B) 적용
       const seq = allPivots.slice(absAnchorPos);
       let activeLabeled = [];
+      let isUp5Complete = false;
+      let isDown5Complete = false;
 
       if (isDownMacro) {
         let isValidDownImpulse = false;
@@ -2497,14 +2580,13 @@
           const w5IsLowest = seq.slice(6).every(x => x.price >= w5 * 0.98);
           if (w2 < w0 && w3 < w1 && w4 < w1 * 1.015 && w5 <= w3 * 1.01 && w5IsLowest) {
             isValidDownImpulse = true;
+            isDown5Complete = true;
           }
         }
         if (isValidDownImpulse) {
           const names = ["고점(0)", "하락1", "반등2", "하락3", "반등4", "하락5", "반등A", "눌림B", "반등C"];
           const roles = ["origin_h", "down1", "up2", "down3", "up4", "down5", "bounceA", "pullB", "bounceC"];
-          activeLabeled = seq.slice(0, names.length).map((p, i) => ({
-            ...p, id: `W_${i}`, lbl: names[i], role: roles[i]
-          }));
+          activeLabeled = seq.slice(0, names.length).map((p, i) => ({ ...p, id: `W_${i}`, lbl: names[i], role: roles[i] }));
         } else if (seq.length >= 4) {
           let cPos = seq.length - 1;
           for (let i = seq.length - 1; i >= 3; i--) {
@@ -2532,14 +2614,14 @@
             ];
             if (cPos < seq.length - 1) {
               seq.slice(cPos + 1, cPos + 3).forEach((ap, k) => {
-                activeLabeled.push({ ...ap, id: `W_AFT_${k}`, lbl: k === 0 ? "반등1?" : "눌림2?", role: k === 0 ? "bounce1" : "pull2" });
+                activeLabeled.push({ ...ap, id: `W_AFT_${k}`, lbl: k === 0 ? "반등1?" : "눌림2?", role: k === 0 ? "upB" : "downC" });
               });
             }
           }
         }
         if (!activeLabeled.length) {
           const fb = ["고점(0)", "하락A", "반등B", "하락C", "반등1?", "눌림2?"];
-          const fr = ["origin_h", "downA", "upB", "downC", "bounce1", "pull2"];
+          const fr = ["origin_h", "downA", "upB", "downC", "upB", "downC"];
           activeLabeled = seq.slice(0, fb.length).map((p, i) => ({ ...p, id: `W_${i}`, lbl: fb[i], role: fr[i] }));
         }
       } else {
@@ -2549,6 +2631,7 @@
           const w5IsHighest = seq.slice(6).every(x => x.price <= w5 * 1.02);
           if (w2 > w0 && w3 > w1 && w4 >= w1 * 0.985 && w5 >= w3 * 0.99 && w5IsHighest) {
             isValidUpImpulse = true;
+            isUp5Complete = (seq.length === 6);
           }
         }
         if (isValidUpImpulse) {
@@ -2562,49 +2645,156 @@
         }
       }
 
-      // 각 활성 파동 구간의 실제 피보나치 비율 계산 (되돌림 B/2/4파 = 직전파 대비, 확장 C/3/5파 = A파/1파 대비!)
+      // 최근 꼬리 구간(마지막 확정 변곡점 ~ 현재가) 사이 실제 반등고점/눌림저점 포착
+      const lastPrice = candles[n - 1].c;
+      const lastActive = activeLabeled[activeLabeled.length - 1];
+      if (lastActive && lastActive.idx < n - 3) {
+        if (lastActive.type === "L") {
+          let pkIdx = lastActive.idx + 1;
+          for (let i = lastActive.idx + 1; i < n; i++) {
+            if (candles[i].h > candles[pkIdx].h) pkIdx = i;
+          }
+          const pkPrice = candles[pkIdx].h;
+          const bounceH = pkPrice - lastActive.price;
+          const pullFromPk = pkPrice - lastPrice;
+          if (pkIdx < n - 1 && bounceH >= Math.max(baseAtr * 0.75, lastActive.price * cfg.tailPct) && pullFromPk >= bounceH * 0.18) {
+            activeLabeled.push({ idx: pkIdx, price: pkPrice, type: "H", id: "W_TAIL_H", lbl: "반등고점", role: "upB" });
+          }
+        } else if (lastActive.type === "H") {
+          let trIdx = lastActive.idx + 1;
+          for (let i = lastActive.idx + 1; i < n; i++) {
+            if (candles[i].l < candles[trIdx].l) trIdx = i;
+          }
+          const trPrice = candles[trIdx].l;
+          const dropH = lastActive.price - trPrice;
+          const rebFromTr = lastPrice - trPrice;
+          if (trIdx < n - 1 && dropH >= Math.max(baseAtr * 0.75, lastActive.price * cfg.tailPct) && rebFromTr >= dropH * 0.18) {
+            activeLabeled.push({ idx: trIdx, price: trPrice, type: "L", id: "W_TAIL_L", lbl: "눌림저점", role: "downC" });
+          }
+        }
+      }
+
+      // 각 활성 파동 피보나치 비율 계산 (되돌림 B/2/4 = 직전파 대비, 확장 C/3/5 = A/1파 대비)
       for (let i = 2; i < activeLabeled.length; i++) {
         const cur = activeLabeled[i];
         const curLen = Math.abs(cur.price - activeLabeled[i - 1].price);
         const isExt = ["downC", "upC", "down3", "up3", "down5", "up5"].includes(cur.role);
         let refLen = Math.abs(activeLabeled[i - 1].price - activeLabeled[i - 2].price);
-        if (isExt && i >= 3) {
-          refLen = Math.abs(activeLabeled[i - 2].price - activeLabeled[i - 3].price);
-        }
+        if (isExt && i >= 3) refLen = Math.abs(activeLabeled[i - 2].price - activeLabeled[i - 3].price);
         cur.fibRatio = refLen > 0 ? Number((curLen / refLen).toFixed(2)) : null;
         cur.fibKind = isExt ? "확장" : "되돌림";
       }
 
-      const lockedPivots = [...earlierPivots, ...activeLabeled].map(p => ({
-        ...p,
-        dateLbl: fullS.labels[p.idx] || ""
-      }));
+      const lockedPivots = [...earlierPivots, ...activeLabeled].map(p => ({ ...p, dateLbl: fullS.labels[p.idx] || "" }));
 
-      // 3) 미래 예상 파동 좌표 (전체 타임프레임 기준 고정 — 확대·축소해도 가격 변동 없음!)
-      const lastPrice = candles[n - 1].c;
-      const isDeepBottomMode = isDownMacro || (pro.elliottLabel || "").includes("하락") || (pro.elliottLabel || "").includes("조정");
-      const dipPrice = isDeepBottomMode ? Math.min(pro.buy2.price, lastPrice * 0.96) : Math.min(pro.buy1.price, lastPrice * 0.985);
-      const macroHi = Math.max(cyclePivots[maxPos].price, pro.tp2.price);
-      const macroRange = Math.max(macroHi - dipPrice, lastPrice * 0.12);
+      // =========================================================================
+      // 4대 실제 국면 자동 판별 (현재가 억지 꺾임 ZERO + 메인/대안 2중 경로 생성!)
+      // =========================================================================
+      const tailPv = activeLabeled[activeLabeled.length - 1];
+      const lastRsi = (fullS.rsi && fullS.rsi.length) ? fullS.rsi[fullS.rsi.length - 1] : 50;
+      const cycHi = cyclePivots[maxPos].price;
+      const cycLo = cyclePivots[minPos].price;
+      const cycRange = Math.max(cycHi - cycLo, lastPrice * 0.06);
       const dec = a.currency === "₩" ? (lastPrice < 10 ? 2 : (lastPrice < 100 ? 1 : 0)) : (lastPrice < 10 ? 4 : 2);
-      const rFut = (v) => Number(Math.max(v, 0.0001).toFixed(dec));
-      const w1Target = rFut(Math.max(Math.max(lastPrice, dipPrice) * 1.035, Math.min(pro.tp1.price, dipPrice + macroRange * 0.382)));
-      const w2Pullback = rFut(dipPrice + (w1Target - dipPrice) * 0.48);
-      const w3Target = rFut(Math.max(w1Target * 1.06, Math.min(pro.tp2.price, dipPrice + macroRange * 0.618)));
+      const rF = (v) => Number(Math.max(v, 0.0001).toFixed(dec));
 
-      const futurePts = [
-        { id: "FUT_DIP", offset: 4,  price: dipPrice,   lbl: isDeepBottomMode ? "바닥예상" : "눌림지지", isHigh: false, role: "fut_dip" },
-        { id: "FUT_W1",  offset: 8,  price: w1Target,   lbl: "예상①", isHigh: true,  role: "fut_w1" },
-        { id: "FUT_W2",  offset: 11, price: w2Pullback, lbl: "예상②", isHigh: false, role: "fut_w2" },
-        { id: "FUT_W3",  offset: 15, price: w3Target,   lbl: "예상③", isHigh: true,  role: "fut_w3" }
-      ];
+      let phase = "FALLING_IN_PROGRESS";
+      let phaseLabel = "";
+      let futurePts = [];
+      let altPts = [];
 
-      return { pivots: lockedPivots, activeLabeled, futurePts, isDownMacro, dipPrice, w1Target, w2Pullback, w3Target };
+      const nearTop = lastPrice >= cycHi * 0.94 && (lastRsi >= 64 || isUp5Complete);
+      const nearBottom = lastPrice <= cycLo * 1.05 && (lastRsi <= 36 || isDown5Complete);
+      const isFallingNow = tailPv && tailPv.type === "H" && lastPrice < tailPv.price * (1 - cfg.tailPct * 0.35);
+      const isRisingNow = tailPv && tailPv.type === "L" && lastPrice > tailPv.price * (1 + cfg.tailPct * 0.35);
+
+      const calcCollinearOffset = (pv, targetPrice) => {
+        if (!pv) return 6;
+        const dxDone = Math.max(1, (n - 1) - pv.idx);
+        const dyDone = Math.abs(pv.price - lastPrice);
+        const dyRem = Math.abs(lastPrice - targetPrice);
+        if (dyDone < lastPrice * 0.002) return 6;
+        return Math.max(3, Math.min(9, Math.round(dxDone * (dyRem / dyDone))));
+      };
+
+      if (nearTop && !isFallingNow) {
+        // 국면 ③: 고점 완성 (5파 끝·과매수) → 하락 A → 반등 B → 하락 C
+        phase = "TOP_EXHAUSTION";
+        phaseLabel = "🔻 고점 완성 경계 (하락 A-B-C 조정 예상)";
+        const aDrop = rF(Math.min(pro.buy1.price, lastPrice - cycRange * 0.382));
+        const bBounce = rF(aDrop + (lastPrice - aDrop) * 0.55);
+        const cDrop = rF(Math.min(pro.buy2.price, lastPrice - cycRange * 0.618));
+        futurePts = [
+          { id: "FUT_A", offset: 5,  price: aDrop,   lbl: "예상하락A", isHigh: false, role: "fut_dip" },
+          { id: "FUT_B", offset: 10, price: bBounce, lbl: "예상반등B", isHigh: true,  role: "fut_w1" },
+          { id: "FUT_C", offset: 16, price: cDrop,   lbl: "예상하락C", isHigh: false, role: "fut_w2" }
+        ];
+        altPts = [{ offset: 8, price: rF(lastPrice * 1.08), lbl: "대안:고점돌파" }];
+      } else if (nearBottom && !isRisingNow) {
+        // 국면 ④: 바닥 완성 (하락 끝·과매도) → 상승 ① → 눌림 ② → 목표 ③
+        phase = "BOTTOM_EXHAUSTION";
+        phaseLabel = "🔺 바닥 완성 탐색 (상승 1-2-3 반등 시나리오)";
+        const t1 = rF(Math.max(lastPrice * 1.04, Math.min(pro.tp1.price, lastPrice + cycRange * 0.382)));
+        const t2 = rF(lastPrice + (t1 - lastPrice) * 0.45);
+        const t3 = rF(Math.max(t1 * 1.06, Math.min(pro.tp2.price, lastPrice + cycRange * 0.618)));
+        futurePts = [
+          { id: "FUT_W1", offset: 5,  price: t1, lbl: "예상①", isHigh: true,  role: "fut_w1" },
+          { id: "FUT_W2", offset: 10, price: t2, lbl: "예상②", isHigh: false, role: "fut_w2" },
+          { id: "FUT_W3", offset: 16, price: t3, lbl: "예상③", isHigh: true,  role: "fut_w3" }
+        ];
+        altPts = [{ offset: 8, price: rF(pro.stop.price), lbl: "대안:바닥이탈" }];
+      } else if (isRisingNow) {
+        // 국면 ②: 상승/반등 진행 중 → 현재가를 통과해 먼저 1차 저항까지 올라간 뒤 눌림/재하락!
+        phase = "RISING_IN_PROGRESS";
+        phaseLabel = "📈 상승·반등 진행 중 (현재가 통과 → 저항 테스트)";
+        const t1 = rF(Math.max(lastPrice * 1.03, Math.min(pro.tp1.price, tailPv.price + cycRange * 0.382)));
+        const off1 = calcCollinearOffset(tailPv, t1);
+        const t2 = rF(Math.max(tailPv.price * 1.02, tailPv.price + (t1 - tailPv.price) * 0.45));
+        const t3 = isDownMacro
+          ? rF(Math.min(pro.buy2.price, tailPv.price * 0.95)) // 대세 하락장 데드캣이면 저항 후 재하락
+          : rF(Math.max(t1 * 1.06, Math.min(pro.tp2.price, tailPv.price + cycRange * 0.618)));
+        futurePts = [
+          { id: "FUT_W1", offset: off1,      price: t1, lbl: "저항목표①", isHigh: true,  role: "fut_w1" },
+          { id: "FUT_W2", offset: off1 + 5,  price: t2, lbl: "눌림지지②", isHigh: false, role: "fut_w2" },
+          { id: "FUT_W3", offset: off1 + 11, price: t3, lbl: isDownMacro ? "재하락주의" : "상승목표③", isHigh: !isDownMacro, role: isDownMacro ? "fut_dip" : "fut_w3" }
+        ];
+        altPts = [{ offset: off1 + 3, price: rF(Math.max(t1 * 1.09, pro.tp2.price)), lbl: isDownMacro ? "대안:저항돌파" : "대안:지지이탈" }];
+        if (!isDownMacro) altPts[0].price = rF(pro.buy2.price);
+      } else {
+        // 국면 ①: 하락 진행 중 → 직전 고점에서 현재가를 통과해 목표 지지까지 내려간 뒤 반등!
+        phase = "FALLING_IN_PROGRESS";
+        phaseLabel = "📉 하락 진행 중 (현재가 통과 → 핵심 지지 탐색)";
+        const dipP = rF(Math.min(pro.buy2.price, lastPrice * 0.96));
+        const offDip = calcCollinearOffset(tailPv, dipP);
+        const t1 = rF(Math.max(Math.max(lastPrice, dipP) * 1.035, Math.min(pro.tp1.price, dipP + cycRange * 0.34)));
+        const t2 = rF(dipP + (t1 - dipP) * 0.48);
+        const t3 = rF(Math.max(t1 * 1.06, Math.min(pro.tp2.price, dipP + cycRange * 0.58)));
+        futurePts = [
+          { id: "FUT_DIP", offset: offDip,      price: dipP, lbl: "목표지지", isHigh: false, role: "fut_dip" },
+          { id: "FUT_W1",  offset: offDip + 5,  price: t1,   lbl: "반등①",   isHigh: true,  role: "fut_w1" },
+          { id: "FUT_W2",  offset: offDip + 9,  price: t2,   lbl: "눌림②",   isHigh: false, role: "fut_w2" },
+          { id: "FUT_W3",  offset: offDip + 14, price: t3,   lbl: "목표③",   isHigh: true,  role: "fut_w3" }
+        ];
+        // 대안 시나리오: 여기서 안 빠지고 직전 고점 돌파 시 바로 반등!
+        const altUp = rF(Math.max(pro.tp1.price, tailPv ? tailPv.price * 1.02 : lastPrice * 1.08));
+        altPts = [{ offset: Math.max(5, offDip + 2), price: altUp, lbl: "대안:돌파상승" }];
+      }
+
+      const dipPrice = futurePts.find(x => !x.isHigh)?.price || pro.buy1.price;
+      const w1Target = futurePts.find(x => x.isHigh)?.price || pro.tp1.price;
+      const w2Pullback = futurePts[2]?.price || pro.buy1.price;
+      const w3Target = futurePts[futurePts.length - 1]?.price || pro.tp2.price;
+
+      return {
+        pivots: lockedPivots, activeLabeled, futurePts, altPts, cfg,
+        phase, phaseLabel, isDownMacro, dipPrice, w1Target, w2Pullback, w3Target
+      };
     }
 
     function renderWaveCoachPanel(a, fullS, pro, locked) {
       const pillsEl = document.getElementById("coachWavePills");
       const tagEl = document.getElementById("coachSelectedTag");
+      const scaleEl = document.getElementById("coachScaleBadge");
       const macroEl = document.getElementById("coachMacroBadge");
       const whyEl = document.getElementById("coachWhyText");
       const pathEl = document.getElementById("coachPathText");
@@ -2613,6 +2803,9 @@
       if (!pillsEl || !locked) return;
 
       const fP = (v) => fmtPrice(v, a.currency);
+      const cfg = locked.cfg || getTimeframeFractalConfig(activeTimeframe);
+      if (scaleEl) scaleEl.textContent = cfg.scaleName;
+
       const last40w = fullS.ma40w && fullS.ma40w.length ? fullS.ma40w[fullS.ma40w.length - 1] : null;
       const isBullMacro = last40w ? a.current_price >= last40w : !locked.isDownMacro;
       if (macroEl) {
@@ -2622,11 +2815,10 @@
         macroEl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full border ${isBullMacro ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35" : "bg-rose-500/15 text-rose-300 border-rose-500/35"}`;
       }
 
-      // 선택 가능한 파동 지점 목록 (활성 과거 파동 + 현재가 + 미래 예상 4개)
       const items = [
-        ...(locked.activeLabeled || []).map(p => ({ id: p.id, lbl: p.lbl, price: p.price, dateLbl: fullS.labels[p.idx] || "", fibRatio: p.fibRatio, role: p.role, isFuture: false })),
+        ...(locked.activeLabeled || []).map(p => ({ id: p.id, lbl: p.lbl, price: p.price, dateLbl: fullS.labels[p.idx] || "", fibRatio: p.fibRatio, fibKind: p.fibKind, role: p.role, isFuture: false })),
         { id: "CURRENT", lbl: "현재위치", price: a.current_price, dateLbl: fullS.labels[fullS.labels.length - 1] || "", fibRatio: null, role: "current", isFuture: false },
-        ...(locked.futurePts || []).map(fp => ({ id: fp.id, lbl: fp.lbl, price: fp.price, dateLbl: "예상경로", fibRatio: null, role: fp.role, isFuture: true }))
+        ...(locked.futurePts || []).map(fp => ({ id: fp.id, lbl: fp.lbl, price: fp.price, dateLbl: "메인경로", fibRatio: null, role: fp.role, isFuture: true }))
       ];
 
       let sel = items.find(x => x.id === selectedWaveId);
@@ -2655,64 +2847,38 @@
 
       tagEl.textContent = `${sel.lbl} · ${fP(sel.price)}${sel.dateLbl ? ` (${sel.dateLbl})` : ""}`;
 
-      // 매억남 백서 기반 지점별 맞춤 해설 생성
-      const fibTxt = sel.fibRatio ? `직전 파동 대비 피보나치 **${sel.fibRatio.toFixed(3)} (${(sel.fibRatio * 100).toFixed(1)}%)** 비율` : "";
-      let why = "", path = "", branch = "", inv = "";
-
-      const dip = fP(locked.dipPrice), w1 = fP(locked.w1Target), w2 = fP(locked.w2Pullback), w3 = fP(locked.w3Target);
+      const fibTxt = sel.fibRatio ? `피보나치 **${sel.fibRatio.toFixed(2)} (${(sel.fibRatio * 100).toFixed(0)}% ${sel.fibKind || "비율"})**` : "";
+      const fChain = (locked.futurePts || []).map(fp => `${fp.lbl}(${fP(fp.price)})`).join(" → ");
+      const altTxt = (locked.altPts && locked.altPts[0]) ? `${locked.altPts[0].lbl}(${fP(locked.altPts[0].price)})` : "";
       const stopP = fP(pro.stop.price), tp1P = fP(pro.tp1.price);
 
-      if (sel.role === "origin_h") {
-        why = `최근 사이클의 최고점(${fP(sel.price)})으로, 하락 파동이 시작된 기준 기점(0)입니다. 매억남 기준 파동은 반드시 실제 추세의 고점·저점에서 고정해 카운팅합니다.`;
-        path = `이 고점에서 시작된 하락 파동은 ${dip}(핵심 지지/바닥예상)까지 조정을 마무리한 뒤, ${w1}(예상① · 0.382 저항) → ${w2}(예상② · 눌림) → ${w3}(예상③ · 0.618 목표) 반등 경로를 봅니다.`;
-        branch = `메인(70%): 하락 ABC 또는 5파 종료 후 0.382(${tp1P}) 반등. 대안(30%): 바닥을 한 번 더 깨는 엔딩 다이고날 후 반등.`;
-        inv = `추후 반등이 이 고점(${fP(sel.price)})을 종가로 돌파 안착하면 하락 사이클 관점은 완전 폐기되고 새 상승장으로 전환됩니다.`;
-      } else if (sel.role === "origin_l") {
-        why = `최근 사이클의 최저점(${fP(sel.price)})으로, 상승 파동이 시작된 기점(0)입니다. 새 상승 파동이라면 이후 눌림에서 이 저점을 절대 깨면 안 됩니다.`;
-        path = `저점 출발 후 눌림(${dip})을 지지받으면 ${w1}(예상①) → ${w2}(예상②) → ${w3}(예상③) 순서로 고점을 높여가는 상승 경로를 기대합니다.`;
-        branch = `메인(70%): 0.618~0.5 눌림 지지 후 임펄스 상승 지속. 대안(30%): 첫 반등이 3파(ABC)에 그치면 횡보·재하락.`;
-        inv = `상승 기점 저점(${fP(sel.price)}) 또는 최종 손절(${stopP})을 종가로 이탈하면 상승 임펄스 관점은 즉시 폐기합니다.`;
-      } else if (sel.role === "downA" || sel.role === "down1" || sel.role === "down3" || sel.role === "down5") {
-        why = `고점 대비 큰 매도세가 쏟아진 하락 파동(${sel.lbl}, ${fP(sel.price)})입니다.${fibTxt ? " " + fibTxt + " 구간에서 1차 반발 매수세가 유입된 자리입니다." : ""}`;
-        path = `하락 파동 이후에는 최소 0.382~0.5 반등(B파/2·4파)이 나온 뒤, 다시 저항을 맞고 ${dip}(바닥예상)까지 내려와 바닥을 다진 후 ${w1}→${w2}→${w3} 반등을 노립니다.`;
-        branch = `하락이 5파(임펄스)라면 반등은 ABC(3파) 후 재하락 확률이 높고, 3파(ABC) 완성이라면 0.382(${tp1P}) 공통구간 반익절 후 추세 전환 여부를 봅니다.`;
-        inv = `하락 4파 반등이 직전 하락 3파의 0.382를 강하게 돌파하면 하락 임펄스 관점은 폐기하고 ABC 반등으로 수정합니다.`;
-      } else if (sel.role === "upB" || sel.role === "up2" || sel.role === "up4") {
-        why = `하락 중 나온 기술적 반등 고점(${sel.lbl}, ${fP(sel.price)})입니다. ${fibTxt || "매물대 저항 구간"}에서 매도 압력을 받아 꺾인 자리로, 매억남 기준 하락장 B파는 0.382~0.5(또는 0.618)에서 가장 강한 저항을 맞습니다.`;
-        path = `이 저항(${fP(sel.price)})을 못 넘고 꺾였기 때문에 현재 하락 C파가 ${dip}(바닥예상 · A=C 1:1 확장)까지 진행될 수 있으며, 거기서 지지 확인 후 ${w1}(예상①) → ${w2}(예상②) → ${w3}(예상③) 반등을 봅니다.`;
-        branch = `메인: B파 저항 확인 후 C파 바닥(${dip}) 탐색. 공통 구간 대응: 바닥 반등 시 0.382(${tp1P})에서 50% 반익절 + 본절 스탑으로 무패 세팅.`;
-        inv = `가격이 이 반등 고점(${fP(sel.price)})을 거래량 실린 양봉 종가로 강하게 돌파하면 추가 하락 C파 관점은 폐기됩니다.`;
-      } else if (sel.role === "downC") {
-        why = `A파 하락 → B파 반등 이후 이어진 2차 하락 C파 저점(${fP(sel.price)})입니다.${fibTxt ? " " + fibTxt + " 위치로 A=C 1:1 익스텐션과 매물대 지지가 겹치는 핵심 자리입니다." : ""}`;
-        path = `C파가 여기서 끝나거나 ${dip}(바닥예상)까지 살짝 더 내려와 더블바텀·RSI 상승 다이버전스를 만들면, ${w1}(예상① · 0.382) 저항 → ${w2}(예상②) 지지 → ${w3}(예상③ · 0.618)까지 반등합니다.`;
-        branch = `반등이 5파 임펄스면 0.618 지지 확인 후 홀딩, 3파(ABC)로 약하게 올라오면 ${tp1P}(0.382)에서 반익절·본절 정리 후 재매수 대기.`;
-        inv = `최후 보루인 ${stopP}(바닥저가 - ATR14)를 음봉 종가로 깨면 바닥 관점을 즉시 폐기하고 손절/관망합니다.`;
-      } else if (sel.role === "fut_dip") {
-        why = `현재가에서 바로 안 오르고 한 번 더 눌릴 경우 매억남 기준 가장 승률이 높은 핵심 매집 지지대(${dip})입니다. 피보나치 핵심 비율과 직전 매물대가 겹치는 자리입니다.`;
-        path = `${dip} 부근에서 긴 아래꼬리+거래량 또는 과매도 RSI 상승 다이버전스가 봉 마감으로 컨펌되면, 1차 반등 ${w1}(예상①) → 눌림 ${w2}(예상②) → 본격 반등 ${w3}(예상③) 경로를 기대합니다.`;
-        branch = `현물은 1·2·3차 분할 매수, 선물은 손절폭 1~2% 이내 타이트한 자리에서만 단일 진입 후 ${w1} 도달 시 50% 반익절 + 본절 이동!`;
-        inv = `최종 손절선 ${stopP} 이탈 시(일봉은 음봉 몸통 종가 마감) 억지 연장 없이 즉시 관점 폐기·손절합니다.`;
-      } else if (sel.role === "fut_w1") {
-        why = `바닥 지지 이후 첫 번째로 부딪히는 핵심 저항(예상① · ${w1})입니다. 매억남 실전 원칙상 메인/대안 시나리오가 헷갈려도 양쪽 모두 도달하는 '공통 구간(피보 0.382 / 1차 매물대)'입니다.`;
-        path = `여기서 1차 저항을 맞고 ${w2}(예상② · 1파의 약 0.5 되돌림)까지 건강한 눌림을 준 뒤, 지지가 확인되면 ${w3}(예상③ · 0.618)로 이어집니다.`;
-        branch = `도달 시 무조건 50% 반익절 + 잔여 물량 본절 스탑! 만약 여기까지 ABC 3파로 힘없이 올라왔다면 가짜 반등(데드캣)이므로 전량 정리합니다.`;
-        inv = `반등이 거래량 없이 ${w1} 아래에서 꺾여 직전 저점을 다시 깨면 데드캣 바운스로 판정해 상승 관점을 폐기합니다.`;
-      } else if (sel.role === "fut_w2") {
-        why = `1차 반등(${w1}) 이후 나오는 눌림목 지지 예상 구간(예상② · ${w2})입니다. 진짜 상승 추세라면 1파 상승폭의 0.5~0.618 선을 지키고 반등해야 합니다.`;
-        path = `${w2} 부근에서 지지와 하위봉 RSI 상승 다이버전스가 확인되면, 거래량이 실리며 3파 본격 상승(${w3})으로 전고점(${w1}) 돌파를 시도합니다.`;
-        branch = `메인: ${w2} 지지 후 3파 슈팅(${w3}). 대안: 0.618 아래로 깊게 밀리며 횡보 수렴하면 하방 이탈 경계(통계상 0.618 수렴 후 상방 확률 10% 미만).`;
-        inv = `1파 기점인 ${dip}을 깨고 내려가면 2파 눌림 규칙 위반이므로 상승 전환 시나리오를 즉시 폐기합니다.`;
-      } else if (sel.role === "fut_w3") {
-        why = `본격 추세 반등의 핵심 목표 구간(예상③ · ${w3})입니다. 피보나치 0.5~0.618 핵심 저항대이자 직전 매물대·이평선이 겹치는 2~3차 분할 익절 타깃입니다.`;
-        path = `${w3} 도달 시 잔여 물량의 절반 이상을 추가 익절하고, 과매수 RSI 하락 다이버전스가 봉 마감으로 컨펌되면 전량 청산(또는 보수적 숏 전환 검토)합니다.`;
-        branch = `3파 완성 후 피보나치 0.618이 1파 고점(${w1}) 근처에 닿으면 90% 확률로 ABC 종료이므로 욕심내지 않고 수익을 확정합니다.`;
-        inv = `목표 도달 전 상위봉 하락 다이버전스나 핵심 추세선 이탈이 먼저 나오면 목표가에 집착하지 않고 즉시 익절 정리합니다.`;
+      let why = "", path = "", branch = "", inv = "";
+      if (sel.role === "current") {
+        why = `[${cfg.scaleName}] 현재 국면은 **${locked.phaseLabel}**입니다. 오늘 현재가(${fP(a.current_price)})는 억지 꼭짓점이 아니라 직전 변곡점에서 이어지는 진행 파동의 중간 위치입니다. (${pro.bounceQuality})`;
+        path = `메인 예상 경로: ${fChain}. 이 타임프레임은「${cfg.tradeStyle}」기준으로 대응합니다.`;
+        branch = `메인(진한 점선): ${fChain}. 대안(흐린 점선): ${altTxt}. 모호할 때는 공통 구간 ${tp1P}(0.382)에서 50% 반익절 + 본절 잠금!`;
+        inv = `최종 손절가 ${stopP}(${pro.stop.reason}) 이탈 시 현재 메인 관점은 즉시 폐기하고 대안 시나리오로 전환합니다.`;
+      } else if (sel.role === "origin_h" || sel.role === "origin_l") {
+        why = `[${cfg.scaleName}] 현재 사이클이 출발한 기준 기점(${sel.lbl} · ${fP(sel.price)})입니다. 이 타임프레임의 모든 파동과 피보나치는 이 기점에 영구 고정됩니다.`;
+        path = `이 기점에서 출발한 파동의 현재 메인 경로는 ${fChain}입니다.`;
+        branch = `메인 경로 진행 중 ${tp1P} 공통구간 반익절 원칙. 대안 경로: ${altTxt}.`;
+        inv = `기점(${fP(sel.price)})이 종가로 돌파/이탈되면 기존 사이클 카운팅은 완전 폐기됩니다.`;
+      } else if (sel.role === "upB" || sel.role === "up2" || sel.role === "up4" || sel.role === "up1" || sel.role === "up3" || sel.role === "up5" || sel.role === "upA" || sel.role === "upC") {
+        why = `[${cfg.scaleName}] 실제 매도 저항이 확인된 고점(${sel.lbl} · ${fP(sel.price)})입니다.${fibTxt ? " " + fibTxt + " 구간에서 저항을 받았습니다." : ""} 하락장 B파는 0.382~0.5(강저항 시 0.618)에서 꺾이는 경우가 가장 많습니다.`;
+        path = `이 고점에서 시작된 흐름을 기준으로 앞으로 ${fChain} 경로가 예상됩니다.`;
+        branch = `메인: 이 저항을 못 넘으면 하락/조정 진행. 대안: 거래량 실린 양봉 종가로 ${fP(sel.price)}을 강하게 뚫으면 ${altTxt} 시나리오로 전환!`;
+        inv = `고점 ${fP(sel.price)} 상향 돌파 안착 시 하락/조정 관점은 즉시 폐기합니다.`;
+      } else if (sel.role === "downA" || sel.role === "downC" || sel.role === "down1" || sel.role === "down3" || sel.role === "down5" || sel.role === "down2" || sel.role === "down4" || sel.role === "downB") {
+        why = `[${cfg.scaleName}] 실제 반발 매수세가 유입된 저점(${sel.lbl} · ${fP(sel.price)})입니다.${fibTxt ? " " + fibTxt + " 위치로 매물대 지지와 겹치는 자리입니다." : ""}`;
+        path = `이 저점 지지 여부를 기준으로 앞으로 ${fChain} 경로를 추적합니다.`;
+        branch = `첫 반등이 5파 임펄스면 0.618 지지 후 상승 지속, 3파(ABC)면 ${tp1P}(0.382)에서 50% 반익절 후 본절 대응.`;
+        inv = `저점 ${fP(sel.price)} 및 최종 손절(${stopP})을 종가로 깨면 반등 관점은 즉시 폐기합니다.`;
       } else {
-        // CURRENT (기본)
-        why = `현재가 ${fP(a.current_price)} 기준, 타임프레임 전체 파동은 「${pro.elliottLabel}」 국면입니다. ${pro.bounceQuality}`;
-        path = `현재 위치에서 바로 추격하기보다 ${dip}(${locked.futurePts[0].lbl}) 지지 여부를 확인한 뒤 → ${w1}(예상① · 0.382 반익절) → ${w2}(예상② · 눌림 지지) → ${w3}(예상③ · 0.618 목표) 경로로 대응합니다.`;
-        branch = `메인/대안이 모호할 때는 공통 구간인 ${tp1P}(1차 익절)에서 50% 반익절 후 본절 스탑을 걸어 손실 없는 무패 구조를 만드세요.`;
-        inv = `최종 손절가 ${stopP}(${pro.stop.reason}) 이탈 시 현재 관점은 즉시 폐기합니다. (${pro.verdictText})`;
+        // 미래 예상 포인트 클릭 시
+        why = `[${cfg.scaleName}] 메인 시나리오의 핵심 예상 목표 지점(${sel.lbl} · ${fP(sel.price)})입니다. 피보나치 비율(0.382/0.5/0.618)과 과거 매물대가 겹치는 자리로 산출했습니다.`;
+        path = `전체 메인 경로: ${fChain} (현재 국면: ${locked.phaseLabel}).`;
+        branch = `이 지점 도달 시 ${sel.isFuture && sel.role === "fut_w1" ? "반드시 50% 반익절 + 본절 스탑으로 무패 세팅을 거세요." : "거래량과 과매수/과매도 RSI 다이버전스 봉 마감을 확인해 분할 대응하세요."} 대안 경로: ${altTxt}.`;
+        inv = `진행 중 최종 손절선 ${stopP} 이탈 또는 반대 다이버전스 마감 시 목표가에 집착하지 않고 즉시 정리합니다.`;
       }
 
       whyEl.innerHTML = why.replace(/\*\*(.*?)\*\*/g, '<strong class="text-cyan-200">$1</strong>');
@@ -2720,37 +2886,39 @@
       branchEl.textContent = branch;
       invEl.textContent = inv;
 
-      // v15: 지지선 · 저항선 상세 해설 및 매억남 실전 공부 포인트 렌더링
       const supEl = document.getElementById("coachSupportDetail");
       const resEl = document.getElementById("coachResistDetail");
       const tipEl = document.getElementById("coachStudyTips");
       if (supEl) {
+        const stopHint = cfg.tier === "micro"
+          ? "단타 소파동에서는 꼬리 이탈 포함 진입 근거 이탈 시 1~2% 이내 즉시 손절합니다."
+          : "일봉·주봉에서는 꼬리로 살짝 찔러도 종가 몸통이 위에서 마감하면 지지 유효로 봅니다.";
         supEl.innerHTML = `
-          <div>• <strong class="text-emerald-300">1차 지지 ${fP(pro.buy1.price)} (${pro.buy1.pct})</strong>: ${pro.buy1.reason}. 현물 1차 정찰(30%) 구간이며, 일봉 꼬리로 살짝 찔러도 종가 몸통이 위에서 마감하면 지지 유효로 봅니다.</div>
-          <div>• <strong class="text-emerald-300">2차 핵심 지지 ${fP(pro.buy2.price)} (${pro.buy2.pct})</strong>: ${pro.buy2.reason}. 피보나치 중심(0.5)·A=C 1:1 확장과 과거 매물대가 겹치는 2차 비중(40%) 핵심 자리입니다.</div>
-          <div>• <strong class="text-teal-300">3차 최후 지지 ${fP(pro.buy3.price)} (${pro.buy3.pct})</strong>: ${pro.buy3.reason}. 대량 거래량 + 긴 아래꼬리 + 하위봉 RSI 상승 다이버전스가 동반될 때만 최후 분할(30%)을 검토합니다.</div>
-          <div class="text-slate-400 text-[10px] pt-0.5">※ <strong>S/R Flip 주의</strong>: 여러 번 지지받던 넥라인이 음봉 종가로 깨지면, 이후 반등할 때 가장 강한 저항선으로 바뀝니다.</div>
+          <div>• <strong class="text-emerald-300">1차 지지 ${fP(pro.buy1.price)} (${pro.buy1.pct})</strong>: ${pro.buy1.reason}. ${cfg.tier === "micro" ? "단타 1차 진입 후보." : "현물 1차 분할(30%) 구간."}</div>
+          <div>• <strong class="text-emerald-300">2차 핵심 지지 ${fP(pro.buy2.price)} (${pro.buy2.pct})</strong>: ${pro.buy2.reason}. 피보나치 중심(0.5)·A=C 1:1 확장과 매물대 중첩 핵심 자리.</div>
+          <div>• <strong class="text-teal-300">3차 최후 지지 ${fP(pro.buy3.price)} (${pro.buy3.pct})</strong>: ${pro.buy3.reason}. 거래량+아래꼬리+RSI 상승 다이버전스 동반 시 최후 방어선.</div>
+          <div class="text-slate-400 text-[10px] pt-0.5">※ ${stopHint}</div>
         `;
       }
       if (resEl) {
         resEl.innerHTML = `
-          <div>• <strong class="text-amber-300">1차 저항(공통구간) ${fP(pro.tp1.price)} (${pro.tp1.pct})</strong>: ${pro.tp1.reason}. 하락 파동 후 최소 반등(피보 0.382) 구간이므로 <strong>도달 시 50% 반익절 + 본절 스탑</strong>으로 무패 세팅을 만듭니다.</div>
-          <div>• <strong class="text-amber-300">2차 핵심 저항 ${fP(pro.tp2.price)} (${pro.tp2.pct})</strong>: ${pro.tp2.reason}. 하락·반등 장세에서 가장 저항이 강한 피보 0.5 및 일봉 추세선 돌파 매매법 목표가입니다.</div>
-          <div>• <strong class="text-rose-300">3차 최종 저항 ${fP(pro.tp3.price)} (${pro.tp3.pct})</strong>: ${pro.tp3.reason}. 피보 0.618~0.786 및 직전 고점·이평선 저항대로, 과매수 RSI 하락 다이버전스 마감 시 전량 정리합니다.</div>
-          <div class="text-slate-400 text-[10px] pt-0.5">※ <strong>돌파 리테스트</strong>: 저항선을 장대양봉 종가로 뚫은 뒤 눌림목에서 그 자리를 다시 밟고 오르면 강한 지지선으로 전환됩니다.</div>
+          <div>• <strong class="text-amber-300">1차 저항(공통구간) ${fP(pro.tp1.price)} (${pro.tp1.pct})</strong>: ${pro.tp1.reason}. 최소 반등(0.382) 구간 — <strong>도달 시 50% 반익절 + 본절 스탑!</strong></div>
+          <div>• <strong class="text-amber-300">2차 핵심 저항 ${fP(pro.tp2.price)} (${pro.tp2.pct})</strong>: ${pro.tp2.reason}. 하락·반등 장세 최고 저항대(피보 0.5) 및 일봉 매매법 목표가.</div>
+          <div>• <strong class="text-rose-300">3차 최종 저항 ${fP(pro.tp3.price)} (${pro.tp3.pct})</strong>: ${pro.tp3.reason}. 피보 0.618~0.786 저항대 — 하락 다이버전스 마감 시 전량 익절.</div>
+          <div class="text-slate-400 text-[10px] pt-0.5">※ <strong>S/R Flip</strong>: 저항을 장대양봉으로 돌파 후 눌림 리테스트에 성공하면 강한 지지로 바뀝니다.</div>
         `;
       }
       if (tipEl) {
         const lastRsi = fullS.rsi && fullS.rsi.length ? fullS.rsi[fullS.rsi.length - 1] : 50;
         const rsiNote = lastRsi <= 36
-          ? `현재 RSI가 <strong>${lastRsi.toFixed(0)}(과매도)</strong> 구간이라, 저점을 한 번 더 낮추면서 RSI는 높아지는 <strong>상승 다이버전스 봉 마감</strong>이 뜨면 신뢰도가 매우 높습니다.`
+          ? `현재 RSI <strong>${lastRsi.toFixed(0)}(과매도)</strong> — 저점 갱신 시 RSI 상승 다이버전스 봉 마감을 주목하세요.`
           : (lastRsi >= 64
-            ? `현재 RSI가 <strong>${lastRsi.toFixed(0)}(과매수)</strong> 구간이므로 추격 매수를 금지하고, 고점 대비 하락 다이버전스가 걸리는지 경계하세요.`
-            : `현재 RSI가 <strong>${lastRsi.toFixed(0)}(중립)</strong> 구간입니다. 매억남 원칙상 중립 구간 다이버전스는 무시하고, 과매도(36↓)·과매수(64↑) 진입 후 봉 마감 컨펌만 봅니다.`);
+            ? `현재 RSI <strong>${lastRsi.toFixed(0)}(과매수)</strong> — 추격 매수 금지, 고점 하락 다이버전스 경계.`
+            : `현재 RSI <strong>${lastRsi.toFixed(0)}(중립)</strong> — 중립 구간 다이버전스는 무시하고 과매도(36↓)/과매수(64↑) 진입을 기다립니다.`);
         tipEl.innerHTML = `
-          <div>1) <strong>파동 해석 핵심</strong>: 저점 이후 첫 반등이 <strong>5파 임펄스 + 거래량</strong>이면 진짜 추세 전환(눌림 0.618 매수), <strong>3파(ABC)</strong>로 힘없이 오르면 가짜 반등(0.382~0.5 저항 맞고 재하락)으로 봅니다.</div>
+          <div>1) <strong>프랙탈 관점(${cfg.scaleName})</strong>: ${cfg.tradeStyle}. 큰 봉(일봉/주봉) 방향과 작은 봉(15분/1시간) 타점을 반드시 함께 보세요.</div>
           <div>2) <strong>현재 지표 체크</strong>: ${rsiNote}</div>
-          <div>3) <strong>실전 행동 규칙</strong>: 매수 버튼을 누르기 전 <strong>①근거(3개+ 중첩) ②진입가 ③손절가(${stopP}) ④익절가(${tp1P})</strong> 4가지를 먼저 확정하고, 손익비 1:2 미만 구간은 과감히 관망하세요.</div>
+          <div>3) <strong>무패 원칙</strong>: 진입 전 근거(3개+)·진입가·손절가(${stopP})·1차 익절가(${tp1P}) 4가지를 먼저 정하고, 손익비 1:2 미만이면 관망하세요.</div>
         `;
       }
     }
@@ -2802,16 +2970,15 @@
 
       updateChartHeroPrice(a, fullS);
 
-      // 전체 타임프레임 고정 파동이 아직 없거나 길이가 바뀌었을 때만 1회 계산 (확대/축소 시 불변!)
-      if (!fullS.lockedWaves || fullS.lockedWavesLen !== fullS.candles.length) {
-        fullS.lockedWaves = computeLockedTimeframeWaves(fullS, pro, a);
+      if (!fullS.lockedWaves || fullS.lockedWavesLen !== fullS.candles.length || fullS.lockedWavesTf !== activeTimeframe) {
+        fullS.lockedWaves = computeLockedTimeframeWaves(fullS, pro, a, activeTimeframe);
         fullS.lockedWavesLen = fullS.candles.length;
+        fullS.lockedWavesTf = activeTimeframe;
       }
       const locked = fullS.lockedWaves;
 
-      // 확대/축소 & 과거/최신 슬라이싱
       const totalLen = fullS.prices.length;
-      const effZoom = (activeTimeframe === "1M" && chartZoomCount === 70) ? Math.min(30, totalLen) : chartZoomCount;
+      const effZoom = (activeTimeframe === "1M" && chartZoomCount === 70) ? Math.min(36, totalLen) : chartZoomCount;
       const visible = Math.max(16, Math.min(effZoom, totalLen));
       const maxOffset = Math.max(0, totalLen - visible);
       chartPanOffset = Math.max(0, Math.min(chartPanOffset, maxOffset));
@@ -2819,8 +2986,9 @@
       const start = Math.max(0, end - visible);
       if (start <= 35) loadOlderCryptoHistoryIfNeeded(start);
 
-      const futureSlots = (showWave && chartPanOffset === 0) ? 16 : 0;
-      const futLabels = Array.from({ length: futureSlots }, (_, i) => i === 7 ? "예상경로(시간무관)" : "");
+      const maxFutOff = (locked && locked.futurePts && locked.futurePts.length) ? locked.futurePts[locked.futurePts.length - 1].offset + 2 : 18;
+      const futureSlots = (showWave && chartPanOffset === 0) ? Math.max(16, maxFutOff) : 0;
+      const futLabels = Array.from({ length: futureSlots }, (_, i) => i === Math.floor(futureSlots / 2) ? "예상경로(시간무관)" : "");
       const futNulls = Array.from({ length: futureSlots }, () => null);
 
       const s = {
@@ -2847,7 +3015,6 @@
         document.getElementById("ohlcStrip").textContent = `${s.labels[s.realLen - 1]} | 시 ${fmtPrice(lastCd.o, a.currency)} · 고 ${fmtPrice(lastCd.h, a.currency)} · 저 ${fmtPrice(lastCd.l, a.currency)} · 종 ${fmtPrice(lastCd.c, a.currency)}`;
       }
 
-      // 보이는 캔들 기준으로 Y축 상·하한 안전 계산
       const visLows = s.candles.map(c => c.l).filter(v => v > 0);
       const visHighs = s.candles.map(c => c.h).filter(v => v > 0);
       let yMin = Math.min(...visLows);
@@ -2856,9 +3023,11 @@
         yMin = Math.min(yMin, pro.stop.price);
         yMax = Math.max(yMax, pro.tp2.price);
       }
-      if (showWave && s.futureSlots > 0 && locked.dipPrice) {
-        yMin = Math.min(yMin, locked.dipPrice);
-        yMax = Math.max(yMax, locked.w3Target);
+      if (showWave && s.futureSlots > 0 && locked.futurePts && locked.futurePts.length) {
+        locked.futurePts.forEach(fp => {
+          yMin = Math.min(yMin, fp.price);
+          yMax = Math.max(yMax, fp.price);
+        });
       }
       const pad = Math.max((yMax - yMin) * 0.09, yMin * 0.02);
       yMin = Math.max(0, yMin - pad);
@@ -2875,7 +3044,7 @@
           renderedWaveHitboxes = [];
 
           ctx.save();
-          // 0) v14 핵심 지지대(초록 반투명) & 저항대(빨강 반투명) 매물대 박스
+          // 0) 핵심 지지대(초록) & 1차 저항대(빨강) 반투명 박스
           if (showWave && pro && pro.buy1 && pro.tp1) {
             const drawZoneBand = (pTop, pBot, fillCol, strokeCol, tagTxt, txtCol) => {
               const y1 = Math.max(chartArea.top, Math.min(chartArea.bottom, y.getPixelForValue(pTop)));
@@ -2896,13 +3065,13 @@
               ctx.fillText(tagTxt, chartArea.left + 6, Math.min(y1, y2) + 2);
               ctx.restore();
             };
-            const supCenter = locked.dipPrice || pro.buy1.price;
-            const resCenter = locked.w1Target || pro.tp1.price;
-            drawZoneBand(supCenter * 1.018, supCenter * 0.982, "rgba(16, 185, 129, 0.10)", "rgba(16, 185, 129, 0.35)", "핵심 지지대", "rgba(110, 231, 183, 0.85)");
-            drawZoneBand(resCenter * 1.018, resCenter * 0.982, "rgba(244, 63, 94, 0.10)", "rgba(244, 63, 94, 0.35)", "1차 저항대(0.382)", "rgba(253, 164, 175, 0.85)");
+            const supCenter = pro.buy1.price;
+            const resCenter = pro.tp1.price;
+            drawZoneBand(supCenter * 1.016, supCenter * 0.984, "rgba(16, 185, 129, 0.09)", "rgba(16, 185, 129, 0.35)", "핵심 지지대", "rgba(110, 231, 183, 0.85)");
+            drawZoneBand(resCenter * 1.016, resCenter * 0.984, "rgba(244, 63, 94, 0.09)", "rgba(244, 63, 94, 0.35)", "1차 저항대(0.382)", "rgba(253, 164, 175, 0.85)");
           }
 
-          // 1) 바이낸스 동일 캔들 (한국식 양봉 빨강 / 음봉 파랑)
+          // 1) 캔들 (양봉 빨강 / 음봉 파랑)
           candles.forEach((cd, i) => {
             const cx = x.getPixelForValue(i);
             const yO = y.getPixelForValue(cd.o);
@@ -2941,10 +3110,9 @@
           ctx.stroke();
           ctx.shadowBlur = 0;
 
-          // 3) v14 타임프레임 전체 영구 고정 엘리엇 파동 작도 (확대·축소·이동에도 절대 안 바뀜!)
+          // 3) v17 프랙탈 고정 과거 파동 + 진행 중 파동(현재가 통과) + 메인/대안 미래 경로
           if (showWave && locked && locked.pivots && locked.pivots.length >= 2) {
             ctx.save();
-            // 차트 영역 안으로 클리핑해 화면 밖으로 이어지는 선도 깔끔하게 자름
             ctx.beginPath();
             ctx.rect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
             ctx.clip();
@@ -2956,7 +3124,6 @@
               py: y.getPixelForValue(p.price)
             }));
 
-            // 전체 과거 파동선 연결
             ctx.beginPath();
             pts.forEach((pt, i) => {
               if (i === 0) ctx.moveTo(pt.px, pt.py);
@@ -2967,7 +3134,7 @@
             ctx.setLineDash([]);
             ctx.stroke();
 
-            // 마지막 확정 파동 → 현재가 캔들까지 진행 중 파동 점선 연결
+            // 마지막 확정 변곡점 → 현재가까지 진행 중 파동 점선 연결 (현재가 자연스럽게 통과!)
             const lastPv = pts[pts.length - 1];
             const lastRealGlobal = fullS.candles.length - 1;
             if (lastPv && lastPv.idx < lastRealGlobal) {
@@ -2984,7 +3151,7 @@
               ctx.setLineDash([]);
             }
 
-            // 파동 구간 중간에 피보나치 비율 숫자 표시 (활성 파동만)
+            // 파동 구간 피보나치 비율 숫자
             ctx.font = "bold 9px sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -2995,15 +3162,15 @@
               const mx = (prev.px + pt.px) / 2;
               const my = (prev.py + pt.py) / 2;
               if (mx >= chartArea.left + 15 && mx <= chartArea.right - 15 && my >= chartArea.top + 10 && my <= chartArea.bottom - 10) {
-                ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
-                ctx.fillRect(mx - 18, my - 7, 36, 14);
+                ctx.fillStyle = "rgba(19, 23, 34, 0.85)";
+                ctx.fillRect(mx - 17, my - 7, 34, 14);
                 ctx.fillStyle = "#38bdf8";
                 ctx.fillText(pt.fibRatio.toFixed(2), mx, my);
               }
             }
             ctx.restore();
 
-            // 화면 안에 보이는 꼭짓점 마커 + 클릭 가능한 배지 그리기
+            // 과거 꼭짓점 라벨
             ctx.font = "bold 10px sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -3019,11 +3186,6 @@
               ctx.arc(pt.px, pt.py, isSel ? 5.5 : 3.5, 0, Math.PI * 2);
               ctx.fillStyle = isSel ? "#facc15" : (isHigh ? "#f43f5e" : "#10b981");
               ctx.fill();
-              if (isSel) {
-                ctx.strokeStyle = "#fef08a";
-                ctx.lineWidth = 2;
-                ctx.stroke();
-              }
 
               if (!isPast) {
                 const bw = Math.max(24, pt.lbl.length * 9 + 10);
@@ -3045,10 +3207,33 @@
               }
             });
 
-            // 4) 미래 예상 엘리엇 파동 경로 (고정 좌표 + 클릭 가능!)
+            // 4) 미래 예상 경로: 대안 경로(흐린 보조 점선) + 메인 경로(진한 핑크 점선)
             if (s.futureSlots > 0 && locked.futurePts && locked.futurePts.length) {
               const lastIdx = candles.length - 1;
               const liveC = candles[lastIdx].c;
+
+              // 4-A) 대안 시나리오 (흐린 점선)
+              if (locked.altPts && locked.altPts.length) {
+                const ap = locked.altPts[0];
+                const ax0 = x.getPixelForValue(lastIdx), ay0 = y.getPixelForValue(liveC);
+                const ax1 = x.getPixelForValue(lastIdx + ap.offset), ay1 = Math.max(chartArea.top + 12, Math.min(chartArea.bottom - 12, y.getPixelForValue(ap.price)));
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(ax0, ay0);
+                ctx.lineTo(ax1, ay1);
+                ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([3, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.font = "bold 9px sans-serif";
+                ctx.fillStyle = "rgba(203, 213, 225, 0.8)";
+                ctx.textAlign = "center";
+                ctx.fillText(ap.lbl, ax1, ay1 + (ap.price >= liveC ? -10 : 12));
+                ctx.restore();
+              }
+
+              // 4-B) 메인 시나리오 (진한 네온 핑크 점선)
               const futDraw = [
                 { id: "CURRENT", idx: lastIdx, price: liveC, lbl: "", isHigh: false },
                 ...locked.futurePts.map(fp => ({ ...fp, idx: lastIdx + fp.offset }))
@@ -3063,7 +3248,7 @@
                 else ctx.lineTo(fx, fy);
               });
               ctx.strokeStyle = "#e879f9";
-              ctx.lineWidth = 2.1;
+              ctx.lineWidth = 2.2;
               ctx.setLineDash([5, 4]);
               ctx.shadowColor = "#e879f9";
               ctx.shadowBlur = 6;
@@ -3085,7 +3270,7 @@
                 ctx.fillStyle = isSel ? "#facc15" : "#e879f9";
                 ctx.fill();
 
-                const bw = fp.lbl.length >= 4 ? 46 : 36, bh = 17;
+                const bw = Math.max(36, fp.lbl.length * 9 + 10), bh = 17;
                 const by = Math.max(chartArea.top + bh / 2 + 1, Math.min(chartArea.bottom - bh / 2 - 1, fy + dy));
                 ctx.fillStyle = isSel ? "#e879f9" : "rgba(46, 16, 101, 0.94)";
                 ctx.strokeStyle = isSel ? "#facc15" : "#e879f9";
@@ -3199,10 +3384,7 @@
               }
             }
           },
-          plugins: {
-            legend: { display: false },
-            tooltip: { enabled: false }
-          },
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
           scales: {
             x: { ticks: { color: "#787b86", maxTicksLimit: 6, font: { size: 10 } }, grid: { color: "rgba(42, 46, 57, 0.65)" } },
             y: {
@@ -3217,14 +3399,12 @@
         }
       });
 
-      // 서브 차트 동기화
       if (subChartInst) {
         subChartInst.data.labels = s.labels;
         subChartInst.data.datasets[0].data = subChartMode === "obv" ? s.obv : s.rsi;
         subChartInst.update("none");
       }
 
-      // 매억남 파동 해설 코치 패널 업데이트
       renderWaveCoachPanel(a, fullS, pro, locked);
       return s;
     }
