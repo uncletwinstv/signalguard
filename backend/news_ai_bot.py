@@ -1,18 +1,12 @@
 """
 news_ai_bot.py — 구글 뉴스 RSS 수집 + Gemini AI 근거 리포트 생성 + 텔레그램 알림 봇
-필요 환경변수 (.env 또는 OS 환경변수):
-  GEMINI_API_KEY=...
-  TELEGRAM_BOT_TOKEN=...
-  TELEGRAM_CHAT_ID=...
-
-실행 예시:
-  python news_ai_bot.py --symbol NVDA --type stock --query "NVIDIA AI semiconductor" --dry-run
-  python news_ai_bot.py --symbol BTC/USDT --type crypto --query "Bitcoin ETF liquidity"
+(Gemini 무료 한도 초과·일시적 통신 오류 시에도 절대 중단되지 않도록 안전 폴백 적용)
 """
 
 import argparse
 import json
 import os
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -54,35 +48,50 @@ def fetch_google_news(query: str, limit: int = 6) -> list[str]:
     return headlines
 
 
+def _build_offline_summary(payload: dict, note: str = "") -> str:
+    acc = payload.get("accumulation_evidence", {})
+    rp = payload.get("risk_plan", {})
+    mf = payload.get("macro_filter", {})
+    header = f"[정량 자동 요약{(' — ' + note) if note else ''}]"
+    return (
+        f"{header}\n"
+        f"종목: {payload.get('name', payload.get('ticker'))} ({payload.get('ticker')})\n"
+        f"현재가: {payload.get('current_price')} | 추천: {payload.get('auto_horizon_suggestion')}\n"
+        f"거시 상태: {mf.get('status', '정상')}\n"
+        f"매집 점수: {acc.get('score', '-')} "
+        f"(OBV {acc.get('obv_60d_change_pct', 0)}%, "
+        f"거래량비 {acc.get('volume_asymmetry_ratio', 1.0)}x)\n"
+        f"1차 진입: {rp.get('entry_1')} | "
+        f"손절: {rp.get('stop_loss')} | "
+        f"목표: {rp.get('target_1')} "
+        f"(손익비 1:{rp.get('rr_ratio_at_entry1')})"
+    )
+
+
 def generate_ai_briefing(payload: dict) -> str:
-    """Gemini API로 팩트 기반 설명 리포트 생성"""
+    """Gemini API로 팩트 기반 설명 리포트 생성 (한도 초과/오류 시 정량 요약으로 안전 대체)"""
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key or genai is None:
-        return (
-            f"[오프라인 요약 모드 — GEMINI_API_KEY 미설정]\n"
-            f"종목: {payload['ticker']} ({payload['asset_type']})\n"
-            f"현재가: {payload['current_price']} | 추천: {payload['auto_horizon_suggestion']}\n"
-            f"거시 상태: {payload['macro_filter']['status']}\n"
-            f"매집 점수: {payload['accumulation_evidence']['score']} "
-            f"(OBV {payload['accumulation_evidence']['obv_60d_change_pct']}%, "
-            f"거래량비 {payload['accumulation_evidence']['volume_asymmetry_ratio']}x)\n"
-            f"1차 진입: {payload['risk_plan']['entry_1']} | "
-            f"손절: {payload['risk_plan']['stop_loss']} | "
-            f"목표: {payload['risk_plan']['target_1']} "
-            f"(손익비 1:{payload['risk_plan']['rr_ratio_at_entry1']})"
-        )
+        return _build_offline_summary(payload, "GEMINI_API_KEY 미설정")
 
-    client = genai.Client(api_key=api_key)
-    user_content = (
-        "아래 정량 분석 JSON과 최근 뉴스 헤드라인을 종합해 투자 브리핑을 작성해 주세요.\n\n"
-        + json.dumps(payload, indent=2, ensure_ascii=False)
-    )
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=user_content,
-        config={"system_instruction": SYSTEM_PROMPT, "temperature": 0.3},
-    )
-    return response.text
+    try:
+        time.sleep(1.2)
+        client = genai.Client(api_key=api_key)
+        user_content = (
+            "아래 정량 분석 JSON과 최근 뉴스 헤드라인을 종합해 투자 브리핑을 작성해 주세요.\n\n"
+            + json.dumps(payload, indent=2, ensure_ascii=False)
+        )
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=user_content,
+            config={"system_instruction": SYSTEM_PROMPT, "temperature": 0.3},
+        )
+        if response and getattr(response, "text", None):
+            return response.text
+        return _build_offline_summary(payload, "응답 비어있음")
+    except Exception as e:
+        print(f"[Gemini API 건너뜀 - 정량 요약으로 대체] {e}")
+        return _build_offline_summary(payload, "Gemini 무료 한도 대기 중")
 
 
 def send_telegram_message(text: str) -> bool:
@@ -93,17 +102,21 @@ def send_telegram_message(text: str) -> bool:
         print("[알림 생략] TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID 환경변수가 없습니다.")
         return False
 
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
-    resp = requests.post(
-        url,
-        json={"chat_id": chat_id, "text": text[:4000]},
-        timeout=15,
-    )
-    if resp.ok:
-        print("[텔레그램 전송 성공]")
-        return True
-    print(f"[텔레그램 전송 실패] {resp.status_code}: {resp.text}")
-    return False
+    try:
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        resp = requests.post(
+            url,
+            json={"chat_id": chat_id, "text": text[:4000]},
+            timeout=15,
+        )
+        if resp.ok:
+            print("[텔레그램 전송 성공]")
+            return True
+        print(f"[텔레그램 전송 실패] {resp.status_code}: {resp.text}")
+        return False
+    except Exception as e:
+        print(f"[텔레그램 전송 오류 무시] {e}")
+        return False
 
 
 def main():
