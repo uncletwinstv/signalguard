@@ -49,8 +49,8 @@
       -webkit-text-size-adjust: 100%;
     }
     #priceChartWrap {
-      touch-action: none;
-      overscroll-behavior: contain;
+      touch-action: pan-y;
+      overscroll-behavior-x: contain;
       user-select: none;
       -webkit-user-select: none;
       cursor: grab;
@@ -69,7 +69,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v11</span></h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v12</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -439,7 +439,7 @@
           <canvas id="priceChart"></canvas>
         </div>
         <div class="flex items-center justify-between text-[10px] text-slate-500 px-1">
-          <span>👆 차트 위에서 두 손가락·트랙패드 확대/축소 · 드래그로 과거 이동</span>
+          <span>👆 핀치(두손가락)·Ctrl+휠 확대/축소 · 좌우 드래그 이동 · 위아래 스크롤 자유</span>
           <span class="text-amber-300/90 font-semibold">● 현재가 실시간 표시</span>
         </div>
 
@@ -2643,6 +2643,25 @@
               ctx.setLineDash([]);
               ctx.stroke();
 
+              // 마지막 확정 파동(예: 반등B) → 현재가 캔들까지 진행 중인 파동 선으로 끊김 없이 연결!
+              const lastPv = labeledPivots[labeledPivots.length - 1];
+              const lastIdx = candles.length - 1;
+              if (lastPv && lastPv.idx < lastIdx) {
+                const px1 = x.getPixelForValue(lastPv.idx);
+                const py1 = y.getPixelForValue(lastPv.price);
+                const px2 = x.getPixelForValue(lastIdx);
+                const py2 = y.getPixelForValue(candles[lastIdx].c);
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(px1, py1);
+                ctx.lineTo(px2, py2);
+                ctx.strokeStyle = "#22d3ee";
+                ctx.lineWidth = 2.0;
+                ctx.setLineDash([4, 3]);
+                ctx.stroke();
+                ctx.restore();
+              }
+
               ctx.font = "bold 10px sans-serif";
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
@@ -3445,28 +3464,32 @@
       const wrap = document.getElementById("priceChartWrap");
       if (!wrap) return;
 
-      // 1) 트랙패드 핀치(ctrlKey + wheel), 휠 줌, 2손가락 가로 스와이프
+      // 1) 트랙패드 핀치(ctrlKey + wheel) = 차트 확대/축소, 가로 스와이프 = 과거/최신 이동
+      //    일반 세로 스크롤(!ctrlKey & 세로 방향)은 절대 막지 않고 페이지 아래/위 스크롤 그대로 통과!
       wrap.addEventListener("wheel", (e) => {
         if (!lastChartFullS) return;
-        e.preventDefault();
-        e.stopPropagation();
         const maxLen = lastChartFullS.prices.length;
 
-        if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
-          // 확대/축소 (위로 스크롤/핀치아웃 = 확대, 아래로 스크롤/핀치인 = 축소)
-          const factor = e.ctrlKey ? (1 + e.deltaY * 0.012) : (1 + Math.sign(e.deltaY) * Math.min(0.18, Math.abs(e.deltaY) * 0.0025));
+        if (e.ctrlKey || e.metaKey) {
+          // 맥 트랙패드 두 손가락 핀치 줌 (또는 Ctrl/Cmd + 휠) → 차트만 확대/축소
+          e.preventDefault();
+          e.stopPropagation();
+          const factor = 1 + e.deltaY * 0.014;
           const nextZoom = Math.max(16, Math.min(maxLen, Math.round(chartZoomCount * factor)));
           if (nextZoom !== chartZoomCount) {
             chartZoomCount = nextZoom;
             scheduleChartRedraw();
           }
-        } else {
-          // 트랙패드 가로 스와이프 = 과거/최신 패닝
-          const step = Math.max(1, Math.round((Math.abs(e.deltaX) / 28) * Math.max(1, chartZoomCount / 45)));
+        } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.15) {
+          // 트랙패드 두 손가락 가로 스와이프 → 차트 과거/최신 이동
+          e.preventDefault();
+          e.stopPropagation();
+          const step = Math.max(1, Math.round((Math.abs(e.deltaX) / 26) * Math.max(1, chartZoomCount / 45)));
           const maxOff = Math.max(0, maxLen - Math.min(chartZoomCount, maxLen));
           chartPanOffset = Math.max(0, Math.min(maxOff, chartPanOffset + (e.deltaX < 0 ? step : -step)));
           scheduleChartRedraw();
         }
+        // 그 외 일반 세로 휠 스크롤은 preventDefault 없이 그대로 페이지 스크롤 허용!
       }, { passive: false });
 
       // 2) 마우스 클릭 & 드래그 패닝 + 더블클릭 초기화
@@ -3497,9 +3520,9 @@
         redrawChartViewport();
       });
 
-      // 3) 모바일 터치: 2손가락 핀치 줌 & 1손가락 좌우 드래그 패닝
-      let touchMode = null; // "pan" | "pinch"
-      let tStartX = 0, tStartPan = 0, tStartDist = 0, tStartZoom = 70;
+      // 3) 모바일 터치: 2손가락 핀치 줌 & 1손가락 가로 드래그만 패닝 (세로 스와이프는 페이지 스크롤 자유!)
+      let touchMode = null; // "pending" | "pan" | "scroll" | "pinch"
+      let tStartX = 0, tStartY = 0, tStartPan = 0, tStartDist = 0, tStartZoom = 70;
       wrap.addEventListener("touchstart", (e) => {
         if (!lastChartFullS) return;
         if (e.touches.length === 2) {
@@ -3510,8 +3533,9 @@
           tStartDist = Math.max(10, Math.hypot(dx, dy));
           tStartZoom = chartZoomCount;
         } else if (e.touches.length === 1) {
-          touchMode = "pan";
+          touchMode = "pending";
           tStartX = e.touches[0].clientX;
+          tStartY = e.touches[0].clientY;
           tStartPan = chartPanOffset;
         }
       }, { passive: false });
@@ -3524,22 +3548,30 @@
           const dx = e.touches[0].clientX - e.touches[1].clientX;
           const dy = e.touches[0].clientY - e.touches[1].clientY;
           const dist = Math.max(10, Math.hypot(dx, dy));
-          const ratio = tStartDist / dist; // 손가락 벌리면 dist 커짐 → ratio 작아짐 → chartZoomCount 감소(확대)
+          const ratio = tStartDist / dist;
           const nextZoom = Math.max(16, Math.min(maxLen, Math.round(tStartZoom * ratio)));
           if (nextZoom !== chartZoomCount) {
             chartZoomCount = nextZoom;
             scheduleChartRedraw();
           }
-        } else if (touchMode === "pan" && e.touches.length === 1) {
-          e.preventDefault();
+        } else if (e.touches.length === 1) {
           const dx = e.touches[0].clientX - tStartX;
-          const w = Math.max(wrap.clientWidth, 200);
-          const deltaCandles = Math.round(dx * (chartZoomCount / w) * 1.15);
-          const maxOff = Math.max(0, maxLen - Math.min(chartZoomCount, maxLen));
-          const nextPan = Math.max(0, Math.min(maxOff, tStartPan + deltaCandles));
-          if (nextPan !== chartPanOffset) {
-            chartPanOffset = nextPan;
-            scheduleChartRedraw();
+          const dy = e.touches[0].clientY - tStartY;
+          if (touchMode === "pending") {
+            if (Math.hypot(dx, dy) < 6) return;
+            // 가로 이동이 확실히 클 때만 차트 패닝, 세로 이동이면 페이지 스크롤 허용
+            touchMode = Math.abs(dx) > Math.abs(dy) * 1.25 ? "pan" : "scroll";
+          }
+          if (touchMode === "pan") {
+            e.preventDefault();
+            const w = Math.max(wrap.clientWidth, 200);
+            const deltaCandles = Math.round(dx * (chartZoomCount / w) * 1.15);
+            const maxOff = Math.max(0, maxLen - Math.min(chartZoomCount, maxLen));
+            const nextPan = Math.max(0, Math.min(maxOff, tStartPan + deltaCandles));
+            if (nextPan !== chartPanOffset) {
+              chartPanOffset = nextPan;
+              scheduleChartRedraw();
+            }
           }
         }
       }, { passive: false });
