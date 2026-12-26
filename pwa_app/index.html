@@ -45,7 +45,8 @@
   
     html, body {
       touch-action: pan-y;
-      overscroll-behavior: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       -webkit-text-size-adjust: 100%;
     }
     #priceChartWrap {
@@ -69,7 +70,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v14</span></h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v15</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -493,6 +494,22 @@
                 <div class="text-[10px] font-bold text-rose-300 mb-0.5">④ 관점 폐기(무효화) & 절대 손절 기준</div>
                 <p id="coachInvalidText" class="text-[10.5px] text-slate-300">-</p>
               </div>
+            </div>
+            <!-- v15 추가: 지지선 · 저항선 상세 해설 (매물대 · 피보나치 · S/R Flip 공부용) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+              <div class="rounded-lg bg-emerald-950/30 border border-emerald-500/35 px-2.5 py-2 space-y-1">
+                <div class="text-[10.5px] font-extrabold text-emerald-300">🟢 핵심 지지선 상세 해설 (어디서 받아야 하나?)</div>
+                <div id="coachSupportDetail" class="text-[10.5px] text-slate-200 space-y-1 leading-relaxed">-</div>
+              </div>
+              <div class="rounded-lg bg-rose-950/25 border border-rose-500/35 px-2.5 py-2 space-y-1">
+                <div class="text-[10.5px] font-extrabold text-rose-300">🔴 핵심 저항선 상세 해설 (어디서 팔아야 하나?)</div>
+                <div id="coachResistDetail" class="text-[10.5px] text-slate-200 space-y-1 leading-relaxed">-</div>
+              </div>
+            </div>
+            <!-- v15 추가: 오늘 차트 매억남 실전 공부 1분 브리핑 -->
+            <div class="rounded-lg bg-amber-950/25 border border-amber-500/35 px-2.5 py-2">
+              <div class="text-[10.5px] font-extrabold text-amber-300 mb-0.5">📘 매억남 실전 공부 포인트 (파동 · 지지/저항 읽는 법)</div>
+              <div id="coachStudyTips" class="text-[10.5px] text-slate-200 space-y-1 leading-relaxed">-</div>
             </div>
           </div>
         </div>
@@ -2545,11 +2562,17 @@
         }
       }
 
-      // 각 활성 파동 구간의 실제 피보나치 되돌림/확장 비율 계산
+      // 각 활성 파동 구간의 실제 피보나치 비율 계산 (되돌림 B/2/4파 = 직전파 대비, 확장 C/3/5파 = A파/1파 대비!)
       for (let i = 2; i < activeLabeled.length; i++) {
-        const prevLen = Math.abs(activeLabeled[i - 1].price - activeLabeled[i - 2].price);
-        const curLen = Math.abs(activeLabeled[i].price - activeLabeled[i - 1].price);
-        activeLabeled[i].fibRatio = prevLen > 0 ? Number((curLen / prevLen).toFixed(3)) : null;
+        const cur = activeLabeled[i];
+        const curLen = Math.abs(cur.price - activeLabeled[i - 1].price);
+        const isExt = ["downC", "upC", "down3", "up3", "down5", "up5"].includes(cur.role);
+        let refLen = Math.abs(activeLabeled[i - 1].price - activeLabeled[i - 2].price);
+        if (isExt && i >= 3) {
+          refLen = Math.abs(activeLabeled[i - 2].price - activeLabeled[i - 3].price);
+        }
+        cur.fibRatio = refLen > 0 ? Number((curLen / refLen).toFixed(2)) : null;
+        cur.fibKind = isExt ? "확장" : "되돌림";
       }
 
       const lockedPivots = [...earlierPivots, ...activeLabeled].map(p => ({
@@ -2696,6 +2719,40 @@
       pathEl.textContent = path;
       branchEl.textContent = branch;
       invEl.textContent = inv;
+
+      // v15: 지지선 · 저항선 상세 해설 및 매억남 실전 공부 포인트 렌더링
+      const supEl = document.getElementById("coachSupportDetail");
+      const resEl = document.getElementById("coachResistDetail");
+      const tipEl = document.getElementById("coachStudyTips");
+      if (supEl) {
+        supEl.innerHTML = `
+          <div>• <strong class="text-emerald-300">1차 지지 ${fP(pro.buy1.price)} (${pro.buy1.pct})</strong>: ${pro.buy1.reason}. 현물 1차 정찰(30%) 구간이며, 일봉 꼬리로 살짝 찔러도 종가 몸통이 위에서 마감하면 지지 유효로 봅니다.</div>
+          <div>• <strong class="text-emerald-300">2차 핵심 지지 ${fP(pro.buy2.price)} (${pro.buy2.pct})</strong>: ${pro.buy2.reason}. 피보나치 중심(0.5)·A=C 1:1 확장과 과거 매물대가 겹치는 2차 비중(40%) 핵심 자리입니다.</div>
+          <div>• <strong class="text-teal-300">3차 최후 지지 ${fP(pro.buy3.price)} (${pro.buy3.pct})</strong>: ${pro.buy3.reason}. 대량 거래량 + 긴 아래꼬리 + 하위봉 RSI 상승 다이버전스가 동반될 때만 최후 분할(30%)을 검토합니다.</div>
+          <div class="text-slate-400 text-[10px] pt-0.5">※ <strong>S/R Flip 주의</strong>: 여러 번 지지받던 넥라인이 음봉 종가로 깨지면, 이후 반등할 때 가장 강한 저항선으로 바뀝니다.</div>
+        `;
+      }
+      if (resEl) {
+        resEl.innerHTML = `
+          <div>• <strong class="text-amber-300">1차 저항(공통구간) ${fP(pro.tp1.price)} (${pro.tp1.pct})</strong>: ${pro.tp1.reason}. 하락 파동 후 최소 반등(피보 0.382) 구간이므로 <strong>도달 시 50% 반익절 + 본절 스탑</strong>으로 무패 세팅을 만듭니다.</div>
+          <div>• <strong class="text-amber-300">2차 핵심 저항 ${fP(pro.tp2.price)} (${pro.tp2.pct})</strong>: ${pro.tp2.reason}. 하락·반등 장세에서 가장 저항이 강한 피보 0.5 및 일봉 추세선 돌파 매매법 목표가입니다.</div>
+          <div>• <strong class="text-rose-300">3차 최종 저항 ${fP(pro.tp3.price)} (${pro.tp3.pct})</strong>: ${pro.tp3.reason}. 피보 0.618~0.786 및 직전 고점·이평선 저항대로, 과매수 RSI 하락 다이버전스 마감 시 전량 정리합니다.</div>
+          <div class="text-slate-400 text-[10px] pt-0.5">※ <strong>돌파 리테스트</strong>: 저항선을 장대양봉 종가로 뚫은 뒤 눌림목에서 그 자리를 다시 밟고 오르면 강한 지지선으로 전환됩니다.</div>
+        `;
+      }
+      if (tipEl) {
+        const lastRsi = fullS.rsi && fullS.rsi.length ? fullS.rsi[fullS.rsi.length - 1] : 50;
+        const rsiNote = lastRsi <= 36
+          ? `현재 RSI가 <strong>${lastRsi.toFixed(0)}(과매도)</strong> 구간이라, 저점을 한 번 더 낮추면서 RSI는 높아지는 <strong>상승 다이버전스 봉 마감</strong>이 뜨면 신뢰도가 매우 높습니다.`
+          : (lastRsi >= 64
+            ? `현재 RSI가 <strong>${lastRsi.toFixed(0)}(과매수)</strong> 구간이므로 추격 매수를 금지하고, 고점 대비 하락 다이버전스가 걸리는지 경계하세요.`
+            : `현재 RSI가 <strong>${lastRsi.toFixed(0)}(중립)</strong> 구간입니다. 매억남 원칙상 중립 구간 다이버전스는 무시하고, 과매도(36↓)·과매수(64↑) 진입 후 봉 마감 컨펌만 봅니다.`);
+        tipEl.innerHTML = `
+          <div>1) <strong>파동 해석 핵심</strong>: 저점 이후 첫 반등이 <strong>5파 임펄스 + 거래량</strong>이면 진짜 추세 전환(눌림 0.618 매수), <strong>3파(ABC)</strong>로 힘없이 오르면 가짜 반등(0.382~0.5 저항 맞고 재하락)으로 봅니다.</div>
+          <div>2) <strong>현재 지표 체크</strong>: ${rsiNote}</div>
+          <div>3) <strong>실전 행동 규칙</strong>: 매수 버튼을 누르기 전 <strong>①근거(3개+ 중첩) ②진입가 ③손절가(${stopP}) ④익절가(${tp1P})</strong> 4가지를 먼저 확정하고, 손익비 1:2 미만 구간은 과감히 관망하세요.</div>
+        `;
+      }
     }
 
     function updateChartHeroPrice(a, fullS) {
@@ -3780,7 +3837,7 @@
             chartZoomCount = nextZoom;
             scheduleChartRedraw();
           }
-        } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.05) {
+        } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.8 && Math.abs(e.deltaX) > 4) {
           // 트랙패드 두 손가락 가로 스와이프 → 과거로 끝없이 부드럽게 이어 넘기기
           e.preventDefault();
           e.stopPropagation();
