@@ -53,7 +53,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v8</span></h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v10</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -387,8 +387,9 @@
             <p id="chartSubtitle" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate"></p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="toggleWaveBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50">엘리엇 파동</button>
             <button type="button" id="toggleBBBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/50">볼린저</button>
-            <button type="button" id="toggleLevelsBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">기준선</button>
+            <button type="button" id="toggleLevelsBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">기준선</button>
           </div>
         </div>
 
@@ -408,7 +409,7 @@
           <div id="ohlcStrip" class="text-slate-300 font-medium truncate">캔들을 터치하면 시·고·저·종이 여기에 표시됩니다</div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="inline-flex items-center gap-1 font-bold" style="color:#39ff14;"><span class="w-2.5 h-0.5 rounded-full inline-block" style="background:#39ff14;box-shadow:0 0 6px #39ff14;"></span>40주선</span>
-            <span class="text-amber-400 font-semibold">20선</span>
+            <span class="text-cyan-300 font-bold">━과거파동</span><span class="text-fuchsia-300 font-bold">┄미래예상</span><span class="text-amber-400 font-semibold">20선</span>
           </div>
         </div>
 
@@ -446,6 +447,10 @@
             <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
               <span id="maeuknamVerdictBadge" class="font-bold text-emerald-300">진입 조건 점검 중...</span>
               <span id="maeuknamMetaInfo" class="text-slate-300">RSI 다이버전스 · 365일선 점검</span>
+            </div>
+            <div class="pt-1 border-t border-indigo-500/20 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+              <span id="bounceQualityBadge" class="font-semibold text-cyan-300">반등 성격 분석 중...</span>
+              <span id="timeAndBtcBadge" class="text-slate-300">조정 기간 · BTC 연동 점검</span>
             </div>
           </div>
 
@@ -1096,7 +1101,8 @@
       }
     ];
     let showBB = true;
-    let showLevels = true;
+    let showLevels = false;
+    let showWave = true;
     let subChartMode = "obv";
     let priceChartInst = null;
     let subChartInst = null;
@@ -1582,6 +1588,7 @@
     // =========================================================================
     const upbitLivePrices = {};     // e.g. "KRW-FIL": 612
     const binanceLiveUsdt = {};     // e.g. "FILUSDT": 0.415
+    let liveBtcChgPct = 0;
     let upbitWs = null;
     let upbitSubKey = "";
 
@@ -2000,12 +2007,56 @@
         return `${d >= 0 ? "+" : ""}${d.toFixed(1)}%`;
       };
 
+      // v10 추가 ①: 진짜 바닥 반등(5파 임펄스) vs 가짜 반등(B파 데드캣 3파) 판별
+      const troughIdx = waveLowIdx;
+      const bounceSlice = waveWindow.slice(troughIdx);
+      const bouncePivots = bounceSlice.length >= 6 ? extractMajorZigZag(bounceSlice, atr * 0.65) : [];
+      const bounceSubWaves = Math.max(0, bouncePivots.length - 1);
+      const bounceVolAvg = (volumes && volumes.length === n && bounceSlice.length > 2)
+        ? volumes.slice(-bounceSlice.length).reduce((a, b) => a + b, 0) / bounceSlice.length
+        : 1;
+      const overallVolAvg = (volumes && volumes.length === n)
+        ? volumes.slice(-Math.min(60, n)).reduce((a, b) => a + b, 0) / Math.min(60, n)
+        : 1;
+      const volStrong = bounceVolAvg >= overallVolAvg * 1.15;
+
+      let bounceQuality = "";
+      if (bounceSubWaves >= 5 && bouncedFromLow >= 0.382 && volStrong) {
+        bounceQuality = "🟢 진짜 반등 유력 (5파 임펄스 + 거래량 동반)";
+      } else if (bouncedFromLow < 0.382 && !isUpWave) {
+        bounceQuality = "🔴 가짜 반등(B파 데드캣) 경계 · 0.382 반익절 필수";
+      } else if (bounceSubWaves <= 3 && !volStrong) {
+        bounceQuality = "🟡 3파(ABC) 약반등 주의 · 공통구간 본절 잠금";
+      } else {
+        bounceQuality = "🔵 반등 확인 진행 중 (봉 마감·돌파 체크)";
+      }
+
+      // v10 추가 ②: 조정 기간(시간 비율) · 가격조정(V자) vs 기간조정(횡보) 판별
+      const corrBars = isUpWave ? (waveWindow.length - 1 - waveHighIdx) : (waveWindow.length - 1 - waveLowIdx);
+      const prevBars = Math.max(1, Math.abs(waveHighIdx - waveLowIdx));
+      const timeRatio = corrBars / prevBars;
+      let timeMode = "";
+      let isFastVCorrection = false;
+      if (retracedFromHigh >= 0.382 && timeRatio < 0.45 && volStrong) {
+        timeMode = "⚡ 가격조정 압축 (V자 반등 후보)";
+        isFastVCorrection = true;
+      } else if (timeRatio >= 0.85) {
+        timeMode = "⏳ 기간조정·횡보 장기화 (돌파 대기·짧게 대응)";
+      } else if (timeRatio < 0.30) {
+        timeMode = "⏳ 조정 기간 부족 (추가 눌림/횡보 경계)";
+      } else {
+        timeMode = "⚖️ 균형 조정 구간 (시간·가격 비례)";
+      }
+
       return {
         elliottLabel,
         confluenceSummary: `${stateTag} · 중첩 ${hitCount}구간`,
         verdictText,
         verdictTone,
         metaInfo,
+        bounceQuality,
+        timeMode,
+        isFastVCorrection,
         buy1: { ...buy1, pct: pct(buy1.price) },
         buy2: { ...buy2, pct: pct(buy2.price) },
         buy3: { ...buy3, pct: pct(buy3.price) },
@@ -2296,20 +2347,26 @@
       const end = totalLen - chartPanOffset;
       const start = Math.max(0, end - visible);
 
+      const futureSlots = (showWave && chartPanOffset === 0) ? 18 : 0;
+      const futLabels = Array.from({ length: futureSlots }, (_, i) => i === 5 ? "예상1" : (i === 11 ? "예상2" : (i === 17 ? "예상3" : "")));
+      const futNulls = Array.from({ length: futureSlots }, () => null);
+
       const s = {
-        labels: fullS.labels.slice(start, end),
-        prices: fullS.prices.slice(start, end),
+        labels: [...fullS.labels.slice(start, end), ...futLabels],
+        prices: [...fullS.prices.slice(start, end), ...futNulls],
         candles: fullS.candles.slice(start, end),
-        ma20: fullS.ma20.slice(start, end),
-        ma40w: fullS.ma40w.slice(start, end),
-        bbUp: fullS.bbUp.slice(start, end),
-        bbLow: fullS.bbLow.slice(start, end),
+        ma20: [...fullS.ma20.slice(start, end), ...futNulls],
+        ma40w: [...fullS.ma40w.slice(start, end), ...futNulls],
+        bbUp: [...fullS.bbUp.slice(start, end), ...futNulls],
+        bbLow: [...fullS.bbLow.slice(start, end), ...futNulls],
         obv: fullS.obv.slice(start, end),
-        rsi: fullS.rsi.slice(start, end)
+        rsi: fullS.rsi.slice(start, end),
+        realLen: end - start,
+        futureSlots
       };
 
       const tfLabels = { "15m": "15분봉", "30m": "30분봉", "1h": "1시간봉", "4h": "4시간봉", "1d": "일봉", "1w": "주봉", "1M": "월봉" };
-      const last40w = s.ma40w[s.ma40w.length - 1];
+      const last40w = s.ma40w[s.realLen - 1];
       document.getElementById("chartSubtitle").textContent = `${a.name} (${a.ticker}) · ${tfLabels[activeTimeframe] || activeTimeframe} · 40주선 ${fmtPrice(last40w, a.currency)}`;
 
       const srcBadge = document.getElementById("priceSourceBadge");
@@ -2363,11 +2420,23 @@
         vbEl.className = `font-bold ${pro.verdictTone === "emerald" ? "text-emerald-300" : (pro.verdictTone === "rose" ? "text-rose-300" : "text-amber-300")}`;
       }
       if (miEl && pro.metaInfo) miEl.textContent = pro.metaInfo;
+      const bqEl = document.getElementById("bounceQualityBadge");
+      const tbEl = document.getElementById("timeAndBtcBadge");
+      if (bqEl && pro.bounceQuality) bqEl.textContent = pro.bounceQuality;
+      if (tbEl && pro.timeMode) {
+        let btcSync = "";
+        if (a.asset_type === "crypto" && a.ticker !== "KRW-BTC") {
+          btcSync = liveBtcChgPct <= -2.5
+            ? ` · ⚠️BTC 약세(${liveBtcChgPct}%) 알트주의`
+            : (liveBtcChgPct >= 2.0 ? ` · 🔥BTC 강세(+${liveBtcChgPct}%)` : ` · ✅BTC 횡보(${liveBtcChgPct >= 0 ? "+" : ""}${liveBtcChgPct}%) 알트유리`);
+        }
+        tbEl.textContent = `${pro.timeMode}${btcSync}`;
+      }
 
       // 최신 캔들 OHLC 기본 표시
       const lastCd = s.candles[s.candles.length - 1];
       if (lastCd) {
-        document.getElementById("ohlcStrip").textContent = `${s.labels[s.labels.length - 1]} | 시 ${fmtPrice(lastCd.o, a.currency)} · 고 ${fmtPrice(lastCd.h, a.currency)} · 저 ${fmtPrice(lastCd.l, a.currency)} · 종 ${fmtPrice(lastCd.c, a.currency)}`;
+        document.getElementById("ohlcStrip").textContent = `${s.labels[s.realLen - 1]} | 시 ${fmtPrice(lastCd.o, a.currency)} · 고 ${fmtPrice(lastCd.h, a.currency)} · 저 ${fmtPrice(lastCd.l, a.currency)} · 종 ${fmtPrice(lastCd.c, a.currency)}`;
       }
 
       // 보이는 캔들 기준으로 Y축 상·하한 안전 계산 (음수·거품 찌그러짐 완전 방지)
@@ -2377,6 +2446,10 @@
       let yMax = Math.max(...visHighs);
       if (showLevels) {
         yMin = Math.min(yMin, pro.stop.price);
+        yMax = Math.max(yMax, pro.tp2.price);
+      }
+      if (showWave && s.futureSlots > 0) {
+        yMin = Math.min(yMin, pro.buy2.price);
         yMax = Math.max(yMax, pro.tp2.price);
       }
       const pad = Math.max((yMax - yMin) * 0.08, yMin * 0.02);
@@ -2430,6 +2503,136 @@
           ctx.shadowColor = "#39ff14";
           ctx.shadowBlur = 10;
           ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // 3) 엘리엇 파동 지그재그 선 + 파동 번호(0-1-2-3-4-5 / A-B-C) 직접 작도
+          if (showWave && candles.length >= 10) {
+            const trSum = candles.slice(1).reduce((acc, c, idx) => acc + Math.max(c.h - c.l, Math.abs(c.h - candles[idx].c), Math.abs(c.l - candles[idx].c)), 0);
+            const visAtr = Math.max(candles[candles.length - 1].c * 0.015, trSum / Math.max(candles.length - 1, 1));
+            const visPivots = extractMajorZigZag(candles, visAtr * 0.9);
+            if (visPivots.length >= 2) {
+              // 지그재그 파동선 그리기 (선명한 시안색)
+              ctx.beginPath();
+              visPivots.forEach((pv, i) => {
+                const px = x.getPixelForValue(pv.idx);
+                const py = y.getPixelForValue(pv.price);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              });
+              ctx.strokeStyle = "#22d3ee";
+              ctx.lineWidth = 2.0;
+              ctx.setLineDash([]);
+              ctx.stroke();
+
+              // 파동 번호 라벨 결정 (최근 구간이 5파 임펄스인지 A-B-C 조정파인지에 따라 라벨링)
+              const count = visPivots.length;
+              const isImpulseLike = count >= 6;
+              const impulseLabels = ["0", "1", "2", "3", "4", "5", "A", "B", "C"];
+              const abcLabels = ["시작", "A", "B", "C", "D", "E"];
+              const useLabels = isImpulseLike ? impulseLabels : abcLabels;
+              const startOffset = Math.max(0, count - useLabels.length);
+
+              ctx.font = "bold 11px sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+
+              visPivots.slice(startOffset).forEach((pv, idx) => {
+                const lbl = useLabels[idx] || String(idx);
+                const px = x.getPixelForValue(pv.idx);
+                const py = y.getPixelForValue(pv.price);
+                const isHigh = pv.type === "H";
+                const dy = isHigh ? -14 : 14;
+
+                // 꼭짓점 원형 마커
+                ctx.beginPath();
+                ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = isHigh ? "#f43f5e" : "#10b981";
+                ctx.fill();
+
+                // 번호 배지 배경
+                const bw = lbl.length > 1 ? 26 : 18;
+                const bh = 16;
+                ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+                ctx.strokeStyle = "#22d3ee";
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect ? ctx.roundRect(px - bw / 2, py + dy - bh / 2, bw, bh, 4) : ctx.rect(px - bw / 2, py + dy - bh / 2, bw, bh);
+                ctx.fill();
+                ctx.stroke();
+
+                // 번호 텍스트
+                ctx.fillStyle = "#67e8f9";
+                ctx.fillText(lbl, px, py + dy);
+              });
+
+              // 4) 미래 예상 엘리엇 파동 경로 작도 (네온 핑크/보라 점선 + 예상 ① → ② → ③)
+              if (s.futureSlots > 0) {
+                const lastIdx = candles.length - 1;
+                const lastPrice = candles[lastIdx].c;
+                // 미래 경로: 현재 → 눌림 바닥(1차/2차 매수 지지) → 반등 ①파(1차 익절) → 눌림 ②파(①파의 0.5 되돌림) → 상승 ③파(2차/3차 익절)
+                // 하락 C파/하락장 구간이면 현재가보다 더 내려가는 2차 핵심 바닥(pro.buy2)까지 내려간 뒤 반등 파동 작도!
+                const isDeepBottomMode = (pro.elliottLabel || "").includes("하락") || (pro.elliottLabel || "").includes("조정");
+                const dipPrice = isDeepBottomMode ? pro.buy2.price : pro.buy1.price;
+                const w1Target = pro.tp1.price;
+                const w2Pullback = Number((dipPrice + (w1Target - dipPrice) * 0.45).toFixed(a.currency === "₩" ? 0 : 2));
+                const w3Target = pro.tp2.price;
+
+                const futurePts = [
+                  { idx: lastIdx,      price: lastPrice,  lbl: "",           isHigh: false },
+                  { idx: lastIdx + 4,  price: dipPrice,   lbl: isDeepBottomMode ? "바닥예상" : "눌림지지", isHigh: false },
+                  { idx: lastIdx + 9,  price: w1Target,   lbl: "예상①",      isHigh: true  },
+                  { idx: lastIdx + 13, price: w2Pullback, lbl: "예상②",      isHigh: false },
+                  { idx: lastIdx + 17, price: w3Target,   lbl: "예상③",      isHigh: true  }
+                ];
+
+                ctx.save();
+                ctx.beginPath();
+                futurePts.forEach((fp, i) => {
+                  const fx = x.getPixelForValue(fp.idx);
+                  const fy = y.getPixelForValue(fp.price);
+                  if (i === 0) ctx.moveTo(fx, fy);
+                  else ctx.lineTo(fx, fy);
+                });
+                ctx.strokeStyle = "#e879f9";
+                ctx.lineWidth = 2.2;
+                ctx.setLineDash([5, 4]);
+                ctx.shadowColor = "#e879f9";
+                ctx.shadowBlur = 6;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.shadowBlur = 0;
+
+                // 미래 꼭짓점 마커 + 라벨
+                ctx.font = "bold 10px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                futurePts.slice(1).forEach(fp => {
+                  const fx = x.getPixelForValue(fp.idx);
+                  const fy = y.getPixelForValue(fp.price);
+                  const dy = fp.isHigh ? -14 : 14;
+
+                  ctx.beginPath();
+                  ctx.arc(fx, fy, 3.5, 0, Math.PI * 2);
+                  ctx.fillStyle = "#e879f9";
+                  ctx.fill();
+
+                  const bw = fp.lbl.length >= 4 ? 44 : 34, bh = 16;
+                  ctx.fillStyle = "rgba(46, 16, 101, 0.92)";
+                  ctx.strokeStyle = "#e879f9";
+                  ctx.lineWidth = 1.1;
+                  ctx.beginPath();
+                  ctx.roundRect ? ctx.roundRect(fx - bw / 2, fy + dy - bh / 2, bw, bh, 4) : ctx.rect(fx - bw / 2, fy + dy - bh / 2, bw, bh);
+                  ctx.fill();
+                  ctx.stroke();
+
+                  ctx.fillStyle = "#f5d0fe";
+                  ctx.fillText(fp.lbl, fx, fy + dy);
+                });
+                ctx.restore();
+              }
+            }
+          }
+
           ctx.restore();
         }
       };
@@ -2964,6 +3167,11 @@
     });
 
     // 차트 토글
+    document.getElementById("toggleWaveBtn").addEventListener("click", (e) => {
+      showWave = !showWave;
+      e.target.className = `px-2 py-1 rounded-lg text-[11px] font-semibold border ${showWave ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/50" : "bg-slate-800 text-slate-400 border-slate-700"}`;
+      renderCharts(getActiveAsset());
+    });
     document.getElementById("toggleBBBtn").addEventListener("click", (e) => {
       showBB = !showBB;
       e.currentTarget.classList.toggle("opacity-40", !showBB);
@@ -3230,6 +3438,7 @@
               const usdPrice = Number(item.lastPrice);
               const chg = Number(item.priceChangePercent);
               binanceLiveUsdt[item.symbol] = usdPrice;
+              if (item.symbol === "BTCUSDT" && !isNaN(chg)) liveBtcChgPct = Number(chg.toFixed(2));
               (pairToTickers[item.symbol] || []).forEach(tk => {
                 const isKrw = tk.startsWith("KRW-");
                 const upbitP = isKrw ? upbitLivePrices[tk] : null;
