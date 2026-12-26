@@ -70,7 +70,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v18</span></h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v20</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -1273,8 +1273,15 @@
 
     function fmtPrice(val, currency) {
       if (val === null || val === undefined || isNaN(val)) return "-";
-      if (currency === "₩") return `₩${Math.round(val).toLocaleString("ko-KR")}`;
-      return `$${Number(val).toLocaleString("en-US", { minimumFractionDigits: val < 1000 ? 2 : 0, maximumFractionDigits: 2 })}`;
+      const n = Number(val);
+      if (currency === "₩") {
+        if (Math.abs(n) > 0 && Math.abs(n) < 0.01) return `₩${n.toFixed(6)}`;
+        if (Math.abs(n) > 0 && Math.abs(n) < 1) return `₩${n.toFixed(4)}`;
+        if (Math.abs(n) > 0 && Math.abs(n) < 100) return `₩${n.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 2 })}`;
+        return `₩${Math.round(n).toLocaleString("ko-KR")}`;
+      }
+      if (Math.abs(n) > 0 && Math.abs(n) < 1) return `$${n.toFixed(4)}`;
+      return `$${n.toLocaleString("en-US", { minimumFractionDigits: n < 1000 ? 2 : 0, maximumFractionDigits: 2 })}`;
     }
 
     function showToast(msg) {
@@ -1885,8 +1892,10 @@
     function computeProTradeLevels(candles, volumes, ma20Arr, ma40wArr, tf, currency, rsiArr) {
       const n = candles.length;
       const curr = candles[n - 1].c;
-      const decimals = currency === "₩" ? (curr < 10 ? 2 : (curr < 100 ? 1 : 0)) : (curr < 10 ? 4 : 2);
-      const minTick = currency === "₩" ? (curr < 10 ? 0.01 : 1) : 0.0001;
+      const decimals = currency === "₩"
+        ? (curr < 0.01 ? 6 : (curr < 1 ? 4 : (curr < 10 ? 2 : (curr < 100 ? 1 : 0))))
+        : (curr < 0.01 ? 6 : (curr < 1 ? 4 : (curr < 10 ? 3 : 2)));
+      const minTick = Math.pow(10, -decimals);
       const rN = (v) => Number(Math.max(v, minTick).toFixed(decimals));
       const fmtShort = (v) => currency === "₩" ? `₩${Math.round(v).toLocaleString("ko-KR")}` : `$${Number(v).toFixed(2)}`;
 
@@ -2446,7 +2455,7 @@
     let chartRafPending = false;
 
     // =========================================================================
-    // v18: 프랙탈 타임프레임별(대파동·중파동·소파동) 엘리엇 파동 엔진
+    // v20: 프랙탈 타임프레임별(대파동·중파동·소파동) 엘리엇 파동 엔진
     //      - 4가지 실제 국면 자동 판별 (하락진행/상승진행/고점완성/바닥완성)
     //      - 현재가 억지 꺾임 ZERO (직전 변곡점에서 현재가를 자연스럽게 통과)
     //      - 메인 시나리오(진한 점선) + 대안 시나리오(흐린 점선) 동시 작도
@@ -2555,12 +2564,15 @@
       }
 
       const lastPrice = candles[n - 1].c;
-      const recentForAtr = candles.slice(-Math.min(cfg.cycleBars, n));
-      const trSum = recentForAtr.slice(1).reduce((acc, c, i) => {
-        const pc = recentForAtr[i].c;
-        return acc + Math.max(c.h - c.l, Math.abs(c.h - pc), Math.abs(c.l - pc));
+      // 최근 14봉 기준 비율(%) ATR 산출 → 과거 고점 대비 -80% 급락 코인(예: FIL 주봉)에서 ATR이 현재가보다 커져 0원 되는 버그 원천 차단!
+      const atrWin = candles.slice(-Math.min(15, n));
+      const trPctSum = atrWin.slice(1).reduce((acc, c, i) => {
+        const pc = Math.max(atrWin[i].c, 0.0001);
+        const tr = Math.max(c.h - c.l, Math.abs(c.h - pc), Math.abs(c.l - pc));
+        return acc + Math.min(0.25, tr / pc);
       }, 0);
-      const baseAtr = Math.max(lastPrice * 0.0025, trSum / Math.max(recentForAtr.length - 1, 1));
+      const atrPct = Math.max(0.0025, Math.min(0.14, trPctSum / Math.max(atrWin.length - 1, 1)));
+      const baseAtr = lastPrice * atrPct;
 
       // 1) 확정 변곡점 추출 (현재 캔들 n-1은 절대 꼭짓점이 되지 않음)
       let allPivots = extractFractalZigZag(candles, baseAtr, cfg);
@@ -2720,14 +2732,29 @@
       const cycHi = cyclePivots[maxPos].price;
       const cycLo = cyclePivots[minPos].price;
       const cycRange = Math.max(cycHi - cycLo, baseAtr * 5);
-      const dec = a.currency === "₩" ? (lastPrice < 10 ? 2 : (lastPrice < 100 ? 1 : 0)) : (lastPrice < 10 ? 4 : 2);
-      const rF = (v) => Number(Math.max(v, 0.0001).toFixed(dec));
-      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const dec = a.currency === "₩"
+        ? (lastPrice < 0.01 ? 6 : (lastPrice < 1 ? 4 : (lastPrice < 10 ? 2 : (lastPrice < 100 ? 1 : 0))))
+        : (lastPrice < 0.01 ? 6 : (lastPrice < 1 ? 4 : (lastPrice < 10 ? 3 : 2)));
+      const minUnit = Math.pow(10, -dec);
+      const rF = (v) => Number(Math.max(v, minUnit).toFixed(dec));
+      // 좁은 박스권 대형주에서도 lo > hi 역전이 절대 발생하지 않는 안전 clamp
+      const clamp = (v, lo, hi) => (lo <= hi ? Math.max(lo, Math.min(hi, v)) : (lo + hi) / 2);
 
-      // 타임프레임 ATR 비례 변동폭 제한 (1시간봉에서 +9% 폭등 같은 비현실 스케일 원천 차단)
-      const minMove1 = Math.max(baseAtr * 0.9, lastPrice * cfg.tailPct * 0.9);
-      const maxMove1 = Math.max(baseAtr * 3.8, lastPrice * cfg.minSwingPct * 2.2);
-      const maxMove3 = Math.max(baseAtr * 6.5, lastPrice * cfg.minSwingPct * 3.6);
+      // 타임프레임별 현실 변동폭 및 절대 하한선(0원 추락 영구 차단!)
+      const maxDropPct1 = cfg.tier === "macro" ? 0.24 : (cfg.tier === "swing" ? 0.16 : 0.06);
+      const maxDropPct3 = cfg.tier === "macro" ? 0.34 : (cfg.tier === "swing" ? 0.24 : 0.10);
+      const maxRisePct1 = cfg.tier === "macro" ? 0.32 : (cfg.tier === "swing" ? 0.20 : 0.07);
+      const maxRisePct3 = cfg.tier === "macro" ? 0.55 : (cfg.tier === "swing" ? 0.35 : 0.12);
+
+      const minMove1 = Math.min(lastPrice * (maxDropPct1 * 0.35), Math.max(baseAtr * 0.85, lastPrice * cfg.tailPct * 0.85));
+      const maxDown1 = Math.min(lastPrice * maxDropPct1, Math.max(baseAtr * 2.6, lastPrice * cfg.minSwingPct * 1.9));
+      const maxDown3 = Math.min(lastPrice * maxDropPct3, Math.max(baseAtr * 4.2, lastPrice * cfg.minSwingPct * 3.0));
+      const maxUp1   = Math.min(lastPrice * maxRisePct1, Math.max(baseAtr * 2.8, lastPrice * cfg.minSwingPct * 2.1));
+      const maxUp3   = Math.min(lastPrice * maxRisePct3, Math.max(baseAtr * 4.8, lastPrice * cfg.minSwingPct * 3.4));
+
+      // 절대 하한선: 어떤 코인/타임프레임도 현재가 대비 비현실적 0원 근처로 떨어지지 않음
+      const absPriceFloor1 = lastPrice * (1 - maxDropPct1);
+      const absPriceFloor3 = lastPrice * (1 - maxDropPct3);
 
       // 상위봉 저항/지지 울타리 참조 (캐시된 상위봉이 있으면 그 천장/바닥을 존중)
       const env = (a && a.ticker) ? macroEnvelopeCache[a.ticker] : null;
@@ -2735,7 +2762,6 @@
       const upperSupportFloor = (env && env.rank > cfg.rank && env.support1 < lastPrice * 0.996) ? env.support1 : null;
 
       // 진행 방향 판정: 직전 확정 변곡점(tailPv) → 현재가(lastPrice)의 실제 기울기를 100% 존중!
-      // 현재가에서 억지 V자/역V자 꺾임은 수학적으로 불가능하게 고정
       let isMovingUpNow = false;
       if (tailPv) {
         if (tailPv.type === "L" && lastPrice > tailPv.price) isMovingUpNow = true;
@@ -2751,7 +2777,7 @@
         const dyDone = Math.abs(pv.price - lastPrice);
         const dyRem = Math.abs(lastPrice - targetPrice);
         if (dyDone < baseAtr * 0.15) return 6;
-        return Math.max(3, Math.min(9, Math.round(dxDone * (dyRem / dyDone))));
+        return Math.max(3, Math.min(8, Math.round(dxDone * (dyRem / dyDone))));
       };
 
       let phase = "";
@@ -2761,84 +2787,127 @@
 
       if (isMovingUpNow) {
         // 직전 저점(tailPv)에서 현재가를 통과해 위로 진행 중!
-        // → 첫 번째 미래 구간(futurePts[0])은 반드시 위(저항목표①)로 이어져야 꺾임이 없음!
         phase = "RISING_IN_PROGRESS";
-        const refHi = (prevPv && prevPv.type === "H" && prevPv.price > lastPrice) ? prevPv.price : (pro && pro.tp1 ? pro.tp1.price : lastPrice + baseAtr * 2.5);
+        const refHi = (prevPv && prevPv.type === "H" && prevPv.price > lastPrice) ? prevPv.price : (pro && pro.tp1 ? pro.tp1.price : lastPrice + baseAtr * 2.2);
         const rawT1 = Math.min(
           refHi,
           pro && pro.tp1 && pro.tp1.price > lastPrice ? pro.tp1.price : refHi,
           upperResistCap || Infinity
         );
-        const t1 = rF(clamp(rawT1, lastPrice + minMove1, lastPrice + maxMove1));
+        const t1 = rF(clamp(rawT1, lastPrice + minMove1, lastPrice + maxUp1));
         const off1 = calcCollinearOffset(tailPv, t1);
 
         if (isMacroBear) {
-          // [핵심 Top-Down 일치] 상위 추세 하락장 속 단기 반등(B파 데드캣) → 저항 테스트 후 재하락 주의!
-          phaseLabel = "⚠️ 하락장 내 단기 반등 (저항 테스트 후 재하락 주의)";
-          const t2 = rF(clamp(t1 - (t1 - tailPv.price) * 0.55, lastPrice - maxMove1 * 0.8, t1 - minMove1 * 0.8));
-          const rawT3 = Math.min(tailPv.price * 0.992, pro && pro.buy2 ? pro.buy2.price : tailPv.price - baseAtr * 1.5);
-          const t3 = rF(clamp(rawT3, lastPrice - maxMove3, Math.min(t2 - minMove1 * 0.7, tailPv.price * 0.995)));
+          // [핵심 교정] 고점↔저점 완벽 교차(High→Low→High→Low):
+          // 저항목표①(High) → 1차눌림지지②(Low) → 재반등저항③(High, 낮아진 고점) → 재하락주의(Low, 지지이탈 시)!
+          // 직선 수직 추락(Low→Low) 원천 금지!
+          phaseLabel = "⚠️ 하락장 내 단기 반등 (저항 테스트 → 눌림·재반등 후 재하락 경계)";
+          const legH = Math.max(t1 - tailPv.price, minMove1 * 1.4);
+          const t2 = rF(clamp(t1 - legH * 0.62, Math.max(absPriceFloor1, tailPv.price * 0.98), t1 - minMove1 * 0.85));
+          const t3 = rF(clamp(t2 + (t1 - t2) * 0.55, t2 + minMove1 * 0.65, t1 - minMove1 * 0.35));
+          const rawT4 = Math.min(t2 - (t1 - t2) * 0.45, pro && pro.buy2 ? pro.buy2.price : t2 - baseAtr * 1.3);
+          const t4 = rF(clamp(rawT4, absPriceFloor3, t2 - minMove1 * 0.55));
           futurePts = [
             { id: "FUT_W1", offset: off1,      price: t1, lbl: "저항목표①", isHigh: true,  role: "fut_w1" },
-            { id: "FUT_W2", offset: off1 + 5,  price: t2, lbl: "1차눌림②",  isHigh: false, role: "fut_w2" },
-            { id: "FUT_W3", offset: off1 + 11, price: t3, lbl: "재하락주의", isHigh: false, role: "fut_dip" }
+            { id: "FUT_W2", offset: off1 + 4,  price: t2, lbl: "1차지지②",  isHigh: false, role: "fut_w2" },
+            { id: "FUT_W3", offset: off1 + 8,  price: t3, lbl: "반등저항③", isHigh: true,  role: "fut_w3" },
+            { id: "FUT_W4", offset: off1 + 13, price: t4, lbl: "재하락주의", isHigh: false, role: "fut_dip" }
           ];
-          const altBreak = rF(clamp(t1 + Math.max(baseAtr * 1.8, (t1 - tailPv.price) * 0.45), t1 + minMove1 * 0.8, lastPrice + maxMove3));
+          const altBreak = rF(clamp(t1 + Math.max(baseAtr * 1.5, legH * 0.4), t1 + minMove1 * 0.7, lastPrice + maxUp3));
           altPts = [{ offset: off1 + 4, price: altBreak, lbl: "대안:저항돌파" }];
         } else {
-          // 상위 추세 상승장 내 정상 상승 → 저항 테스트 → 0.382~0.5 눌림 지지 → 상승 목표 ③
+          // 상위 추세 상승장: 저항목표①(High) → 눌림지지②(Low) → 상승목표③(High)
           phaseLabel = "📈 상승 추세 진행 중 (저항 테스트 → 눌림 지지 후 상승)";
-          const t2 = rF(clamp(tailPv.price + (t1 - tailPv.price) * 0.50, tailPv.price + minMove1 * 0.4, t1 - minMove1 * 0.6));
-          const rawT3 = Math.max(t1 + (t1 - tailPv.price) * 0.618, pro && pro.tp2 ? pro.tp2.price : t1 + baseAtr * 2.5);
-          const t3 = rF(clamp(rawT3, t1 + minMove1 * 0.8, lastPrice + maxMove3));
+          const legH = Math.max(t1 - tailPv.price, minMove1 * 1.4);
+          const t2 = rF(clamp(tailPv.price + legH * 0.50, Math.max(absPriceFloor1, tailPv.price + minMove1 * 0.35), t1 - minMove1 * 0.6));
+          const rawT3 = Math.max(t1 + legH * 0.618, pro && pro.tp2 ? pro.tp2.price : t1 + baseAtr * 2.2);
+          const t3 = rF(clamp(rawT3, t1 + minMove1 * 0.75, lastPrice + maxUp3));
           futurePts = [
             { id: "FUT_W1", offset: off1,      price: t1, lbl: "저항목표①", isHigh: true,  role: "fut_w1" },
             { id: "FUT_W2", offset: off1 + 5,  price: t2, lbl: "눌림지지②", isHigh: false, role: "fut_w2" },
             { id: "FUT_W3", offset: off1 + 11, price: t3, lbl: "상승목표③", isHigh: true,  role: "fut_w3" }
           ];
-          const altDrop = rF(clamp(tailPv.price - baseAtr * 0.9, lastPrice - maxMove3, tailPv.price * 0.992));
+          const altDrop = rF(clamp(tailPv.price - baseAtr * 0.85, absPriceFloor3, Math.min(tailPv.price * 0.992, lastPrice - minMove1 * 0.7)));
           altPts = [{ offset: off1 + 3, price: altDrop, lbl: "대안:지지이탈" }];
         }
       } else {
         // 직전 고점(tailPv)에서 현재가를 통과해 아래로 진행 중!
-        // → 첫 번째 미래 구간(futurePts[0])은 반드시 아래(목표지지)로 이어져야 꺾임이 없음!
         phase = "FALLING_IN_PROGRESS";
-        const refLo = (prevPv && prevPv.type === "L" && prevPv.price < lastPrice) ? prevPv.price : (pro && pro.buy1 ? pro.buy1.price : lastPrice - baseAtr * 2.5);
+        const refLo = (prevPv && prevPv.type === "L" && prevPv.price < lastPrice) ? prevPv.price : (pro && pro.buy1 ? pro.buy1.price : lastPrice - baseAtr * 2.0);
         const rawDip = Math.max(
+          absPriceFloor1,
           upperSupportFloor || 0,
           Math.min(refLo, pro && pro.buy1 && pro.buy1.price < lastPrice ? pro.buy1.price : refLo)
         );
-        const dipP = rF(clamp(rawDip, lastPrice - maxMove1, lastPrice - minMove1));
+        const dipP = rF(clamp(rawDip, Math.max(absPriceFloor1, lastPrice - maxDown1), lastPrice - minMove1));
         const offDip = calcCollinearOffset(tailPv, dipP);
-        const dropLen = Math.max((tailPv ? tailPv.price : lastPrice + baseAtr * 2) - dipP, baseAtr * 2);
+        const dropLen = Math.max((tailPv ? tailPv.price : lastPrice + baseAtr * 2) - dipP, minMove1 * 1.6);
 
         if (isMacroBear) {
-          // 상위 추세 하락장 내 하락 진행 → 1차 목표 지지 → 0.382~0.5 기술적 반등 → 재하락 경계
+          // 상위 추세 하락장: 목표지지(Low, 절대 0원 불가!) → 반등저항①(High, 0.382) → 재하락주의(Low, 현실 바닥)
           phaseLabel = "📉 하락 추세 진행 중 (현재가 통과 → 목표 지지 후 반등 저항)";
-          const t1 = rF(clamp(dipP + dropLen * 0.382, dipP + minMove1 * 0.8, Math.min(tailPv ? tailPv.price * 0.99 : lastPrice + maxMove1, dipP + maxMove1)));
-          const t2 = rF(clamp(dipP - Math.max(baseAtr * 1.4, dropLen * 0.25), lastPrice - maxMove3, dipP - minMove1 * 0.6));
+          const t1 = rF(clamp(dipP + Math.min(dropLen * 0.382, maxUp1 * 0.95), dipP + minMove1 * 0.8, Math.min(tailPv ? tailPv.price * 0.95 : lastPrice + maxUp1, lastPrice + maxUp1 * 0.8)));
+          const t2 = rF(clamp(dipP - Math.min(baseAtr * 1.1, dropLen * 0.18), Math.max(absPriceFloor3, lastPrice - maxDown3), dipP - minMove1 * 0.45));
           futurePts = [
             { id: "FUT_DIP", offset: offDip,      price: dipP, lbl: "목표지지",  isHigh: false, role: "fut_dip" },
             { id: "FUT_W1",  offset: offDip + 5,  price: t1,   lbl: "반등저항①", isHigh: true,  role: "fut_w1" },
             { id: "FUT_W3",  offset: offDip + 11, price: t2,   lbl: "재하락주의", isHigh: false, role: "fut_w2" }
           ];
-          const altUp = rF(clamp((tailPv ? tailPv.price : lastPrice) + baseAtr * 0.9, lastPrice + minMove1, lastPrice + maxMove3));
+          const altUp = rF(clamp(lastPrice + Math.max(baseAtr * 1.8, (tailPv ? (tailPv.price - lastPrice) * 0.65 : baseAtr * 2.2)), lastPrice + minMove1, lastPrice + maxUp3));
           altPts = [{ offset: Math.max(5, offDip + 2), price: altUp, lbl: "대안:고점돌파" }];
         } else {
-          // 상위 추세 상승장 내 건전한 조정(눌림) → 목표 지지 → 반등 ① → 눌림 ② → 상승 목표 ③
+          // 상위 추세 상승장 내 눌림 조정: 목표지지(Low) → 반등①(High) → 눌림②(Low) → 상승목표③(High)
           phaseLabel = "📉 상승장 내 눌림 조정 중 (현재가 통과 → 핵심 지지 후 재상승)";
-          const t1 = rF(clamp(dipP + dropLen * 0.618, Math.max(lastPrice, dipP) + minMove1 * 0.7, dipP + maxMove1 * 1.1));
+          const t1 = rF(clamp(dipP + dropLen * 0.618, Math.max(lastPrice, dipP) + minMove1 * 0.65, lastPrice + maxUp1));
           const t2 = rF(clamp(dipP + (t1 - dipP) * 0.45, dipP + minMove1 * 0.4, t1 - minMove1 * 0.5));
-          const t3 = rF(clamp(Math.max(t1 + baseAtr * 1.5, (tailPv ? tailPv.price : t1) * 1.02), t1 + minMove1 * 0.6, lastPrice + maxMove3));
+          const t3 = rF(clamp(Math.max(t1 + baseAtr * 1.3, (tailPv ? tailPv.price : t1) * 1.02), t1 + minMove1 * 0.6, lastPrice + maxUp3));
           futurePts = [
             { id: "FUT_DIP", offset: offDip,      price: dipP, lbl: "목표지지",  isHigh: false, role: "fut_dip" },
             { id: "FUT_W1",  offset: offDip + 5,  price: t1,   lbl: "반등①",    isHigh: true,  role: "fut_w1" },
             { id: "FUT_W2",  offset: offDip + 9,  price: t2,   lbl: "눌림②",    isHigh: false, role: "fut_w2" },
             { id: "FUT_W3",  offset: offDip + 14, price: t3,   lbl: "상승목표③", isHigh: true,  role: "fut_w3" }
           ];
-          const altDown = rF(clamp(dipP - baseAtr * 1.4, lastPrice - maxMove3, dipP - minMove1 * 0.6));
+          const altDown = rF(clamp(dipP - baseAtr * 1.2, Math.max(absPriceFloor3, lastPrice - maxDown3), dipP - minMove1 * 0.5));
           altPts = [{ offset: Math.max(5, offDip + 2), price: altDown, lbl: "대안:지지이탈" }];
         }
+      }
+
+      // =========================================================================
+      // [v20 전 종목 공통 무결성 검증기 (Sanity Guard)]
+      // 500개 종목 × 7개 봉 어떤 극단 케이스에서도 아래 4대 불변 규칙을 수학적으로 강제 보증:
+      // ① 0원·음수·비현실 폭락/폭등 금지  ② 현재가 억지 꺾임 금지
+      // ③ 고점↔저점(High↔Low) 100% 교차   ④ X축 오프셋 단조 증가
+      // =========================================================================
+      const minGap = Math.max(minUnit * 2, lastPrice * Math.max(0.003, cfg.tailPct * 0.45));
+      const hardFloor = Math.max(minUnit * 2, absPriceFloor3);
+      const hardCeil = lastPrice * (1 + maxRisePct3 * 1.15);
+
+      if (futurePts.length) {
+        // ① 첫 점: 직전 변곡점→현재가 방향 그대로 관통 (현재가 꺾임 원천 차단)
+        futurePts[0].isHigh = isMovingUpNow;
+        if (isMovingUpNow) {
+          futurePts[0].price = rF(clamp(futurePts[0].price, lastPrice + minGap, hardCeil));
+        } else {
+          futurePts[0].price = rF(clamp(futurePts[0].price, hardFloor, Math.max(hardFloor + minGap, lastPrice - minGap)));
+        }
+        // ② 이후 모든 점: 고점↔저점 완벽 교차 + 양수/현실 범위 + 오프셋 단조 증가 보증
+        for (let i = 1; i < futurePts.length; i++) {
+          const prev = futurePts[i - 1];
+          const cur = futurePts[i];
+          const wantHigh = !prev.isHigh;
+          cur.isHigh = wantHigh;
+          cur.offset = Math.max(prev.offset + 3, cur.offset || (prev.offset + 4));
+          if (wantHigh) {
+            const minUp = prev.price + minGap;
+            cur.price = rF(cur.price >= minUp ? Math.min(cur.price, hardCeil) : Math.min(hardCeil, prev.price + Math.max(minGap, baseAtr * 0.9)));
+          } else {
+            const maxDn = Math.max(hardFloor, prev.price - minGap);
+            cur.price = rF(cur.price <= maxDn ? Math.max(cur.price, hardFloor) : Math.max(hardFloor, prev.price - Math.max(minGap, baseAtr * 0.9)));
+          }
+        }
+      }
+      if (altPts.length) {
+        altPts[0].price = rF(clamp(altPts[0].price, hardFloor, hardCeil));
       }
 
       const dipPrice = futurePts.find(x => !x.isHigh)?.price || pro.buy1.price;
@@ -3186,7 +3255,7 @@
           ctx.stroke();
           ctx.shadowBlur = 0;
 
-          // 3) v18 탑다운 프랙탈 고정 과거 파동 + 진행 중 파동(현재가 통과) + 메인/대안 미래 경로
+          // 3) v20 전종목 무결성 프랙탈 고정 과거 파동 + 진행 중 파동(현재가 통과) + 메인/대안 미래 경로
           if (showWave && locked && locked.pivots && locked.pivots.length >= 2) {
             ctx.save();
             ctx.beginPath();
