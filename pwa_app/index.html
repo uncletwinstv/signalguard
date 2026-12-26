@@ -53,7 +53,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v6</span></h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v8</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -430,30 +430,39 @@
           </div>
         </div>
 
-        <!-- 차트 하단: 프로 차트 분석 기반 7단계 매수·손절·익절 라인 (매물대·피봇·피보나치·ATR 실전 산출) -->
+        <!-- 차트 하단: 매억남 실전 엘리엇·피보나치·365일선·다이버전스 7단계 엔진 (v8) -->
         <div class="pt-1.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-1.5 px-1">
-            <span class="text-[11px] font-bold text-slate-200">5대 기법 중첩 분석 (지지·저항 · 이평 · 엘리엇 · 피보나치 · 매물대)</span>
+            <span class="text-[11px] font-bold text-slate-200">매억남 실전 분석 (엘리엇·피보·매물대·365일선·RSI다이버전스)</span>
             <span id="priceSourceBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">바이낸스 차트 연동</span>
           </div>
-          <div id="elliottWaveBanner" class="rounded-lg bg-indigo-950/35 border border-indigo-500/35 px-2.5 py-1.5 text-[11px] text-indigo-200 flex items-center justify-between gap-2">
-            <span id="elliottWaveText" class="font-semibold truncate">🌊 엘리엇 파동 분석 중...</span>
-            <span id="confluenceSummary" class="text-[10px] text-indigo-300/90 shrink-0">중첩 검증</span>
+
+          <!-- 파동 판별 + 관망/진입 필터 + RSI 다이버전스 + 365일선 추세 배너 -->
+          <div id="elliottWaveBanner" class="rounded-xl bg-indigo-950/35 border border-indigo-500/35 px-3 py-2 text-[11px] space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span id="elliottWaveText" class="font-bold text-indigo-200">🌊 엘리엇 파동 분석 중...</span>
+              <span id="confluenceSummary" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">중첩 검증</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+              <span id="maeuknamVerdictBadge" class="font-bold text-emerald-300">진입 조건 점검 중...</span>
+              <span id="maeuknamMetaInfo" class="text-slate-300">RSI 다이버전스 · 365일선 점검</span>
+            </div>
           </div>
-          <!-- 매수 1·2·3차 + 최종 손절 -->
+
+          <!-- 현물 분할 매수 1·2·3차 (30% / 40% / 30%) + 최종 손절 -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/35 px-2.5 py-2">
-              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-emerald-300">1차 매수</span><span id="proBuy1Pct" class="text-emerald-400/80">-</span></div>
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-emerald-300">1차 매수 (30%)</span><span id="proBuy1Pct" class="text-emerald-400/80">-</span></div>
               <div id="proBuy1Val" class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">-</div>
               <div id="proBuy1Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
             </div>
             <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/25 px-2.5 py-2">
-              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-emerald-300">2차 매수</span><span id="proBuy2Pct" class="text-emerald-400/80">-</span></div>
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-emerald-300">2차 매수 (40%)</span><span id="proBuy2Pct" class="text-emerald-400/80">-</span></div>
               <div id="proBuy2Val" class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5">-</div>
               <div id="proBuy2Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
             </div>
             <div class="rounded-xl bg-teal-950/25 border border-teal-500/25 px-2.5 py-2">
-              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-teal-300">3차 매수</span><span id="proBuy3Pct" class="text-teal-400/80">-</span></div>
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-teal-300">3차 매수 (30%)</span><span id="proBuy3Pct" class="text-teal-400/80">-</span></div>
               <div id="proBuy3Val" class="text-xs sm:text-sm font-extrabold text-teal-300 mt-0.5">-</div>
               <div id="proBuy3Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
             </div>
@@ -463,20 +472,21 @@
               <div id="proStopReason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
             </div>
           </div>
-          <!-- 익절 1·2·3차 -->
+
+          <!-- 분할 익절 1·2·3차 (50% 반익절+본절 / 25% / 25% 전량) -->
           <div class="grid grid-cols-3 gap-1.5">
             <div class="rounded-xl bg-amber-950/30 border border-amber-500/35 px-2.5 py-2">
-              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-amber-300">1차 익절</span><span id="proTp1Pct" class="text-amber-400/80">-</span></div>
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-amber-300">1차 익절 (50%·본절)</span><span id="proTp1Pct" class="text-amber-400/80">-</span></div>
               <div id="proTp1Val" class="text-xs sm:text-sm font-extrabold text-amber-400 mt-0.5">-</div>
               <div id="proTp1Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
             </div>
             <div class="rounded-xl bg-amber-950/20 border border-amber-500/25 px-2.5 py-2">
-              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-amber-200">2차 익절</span><span id="proTp2Pct" class="text-amber-300/80">-</span></div>
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-amber-200">2차 익절 (25%)</span><span id="proTp2Pct" class="text-amber-300/80">-</span></div>
               <div id="proTp2Val" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">-</div>
               <div id="proTp2Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
             </div>
             <div class="rounded-xl bg-orange-950/25 border border-orange-500/30 px-2.5 py-2">
-              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-orange-300">3차 익절</span><span id="proTp3Pct" class="text-orange-400/80">-</span></div>
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-orange-300">3차 익절 (전량)</span><span id="proTp3Pct" class="text-orange-400/80">-</span></div>
               <div id="proTp3Val" class="text-xs sm:text-sm font-extrabold text-orange-300 mt-0.5">-</div>
               <div id="proTp3Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
             </div>
@@ -1638,239 +1648,352 @@
     // 2) 차트 고수 실전 분석 엔진 (스윙 피봇 + 거래량 매물대 + 피보나치 + ATR + 이평선)
     //    → 1·2·3차 매수 / 최종 손절 / 1·2·3차 익절 (절대 음수 불가, 타임프레임별 자동 최적화)
     // =========================================================================
-    // ZigZag 기반 엘리엇 파동(상승 1~5파 / 조정 A-B-C파) 자동 판별 및 투영가 산출
-    function detectElliottWave(sliceC, atr) {
-      const n = sliceC.length;
-      if (n < 15) {
-        return { label: "🌊 파동 형성 초기 (횡보/매집 구간)", targets: [], supports: [] };
+    // =========================================================================
+    // v8: 매억남 실전 엘리엇 파동 · 피보나치(0.618/0.5/0.382/0.236/1:1) · 365일선 ·
+    //     과매도/과매수 RSI 다이버전스 · S/R Flip 넥라인 · 관망(매매금지) 필터 엔진
+    // =========================================================================
+    function findHistoricalStrongSR(candles, volumes, atr) {
+      const n = candles.length;
+      const rawPivots = [];
+      const w = n >= 40 ? 4 : 2;
+      const avgVol = (volumes && volumes.length === n) ? volumes.reduce((a, b) => a + b, 0) / Math.max(n, 1) : 1;
+
+      for (let i = w; i < n - w; i++) {
+        const c = candles[i];
+        // 피뢰침 꼬리 예외 처리: 꼬리가 ATR의 2.5배 이상 과도하게 튀면 종가(라인) 기준으로 보정
+        const lowerWick = Math.min(c.o, c.c) - c.l;
+        const upperWick = c.h - Math.max(c.o, c.c);
+        const effL = lowerWick > atr * 2.5 ? Math.min(c.o, c.c) : c.l;
+        const effH = upperWick > atr * 2.5 ? Math.max(c.o, c.c) : c.h;
+
+        let isLow = true, isHigh = true;
+        for (let k = 1; k <= w; k++) {
+          if (effL > candles[i - k].l || effL > candles[i + k].l) isLow = false;
+          if (effH < candles[i - k].h || effH < candles[i + k].h) isHigh = false;
+        }
+        const volBoost = (volumes && volumes[i] >= avgVol * 1.8) ? 2 : 0; // 대량 거래량 동반 바닥/고점 가점
+        if (isLow && effL > 0) rawPivots.push({ price: effL, kind: "S", idx: i, volBoost });
+        if (isHigh && effH > 0) rawPivots.push({ price: effH, kind: "R", idx: i, volBoost });
       }
-      // ATR 기반 스윙 전환점(ZigZag) 추출
-      const thresh = Math.max(atr * 1.4, sliceC[n - 1].c * 0.02);
+
+      const zones = [];
+      const tolPct = 0.025;
+      rawPivots.forEach(p => {
+        const match = zones.find(z => Math.abs(z.price - p.price) / Math.max(z.price, 0.0001) <= tolPct);
+        if (match) {
+          match.price = (match.price * match.touches + p.price) / (match.touches + 1);
+          match.touches += 1;
+          match.volBoost = Math.max(match.volBoost, p.volBoost);
+          if (p.kind !== match.kind) match.isFlip = true; // 넥라인(S/R Flip)
+          match.lastIdx = Math.max(match.lastIdx, p.idx);
+        } else {
+          zones.push({ price: p.price, touches: 1, kind: p.kind, isFlip: false, volBoost: p.volBoost, lastIdx: p.idx });
+        }
+      });
+
+      zones.forEach(z => {
+        // 매억남 원칙: 최근 사이클 매물대 우선, 오래된 매물대는 희석 감점
+        const recencyBonus = z.lastIdx >= n * 0.45 ? 1.5 : 0;
+        z.strength = z.touches + z.volBoost + (z.isFlip ? 2.5 : 0) + recencyBonus;
+      });
+      zones.sort((a, b) => b.strength - a.strength);
+      return zones;
+    }
+
+    function detectRsiDivergence(candles, rsiArr) {
+      // 매억남 원칙: RSI 중립 구간 무시! 반드시 과매도(<=34) 또는 과매수(>=66) + 봉 마감 컨펌만 유효
+      const n = candles.length;
+      if (!rsiArr || rsiArr.length !== n || n < 20) return { type: "none", text: "다이버전스 없음" };
+      const recent = Math.min(35, n - 1);
+      const start = n - recent;
+
+      // 최근 과매도 저점 2개 비교 (가격 저점 하락 + RSI 저점 상승 = 상승 다이버전스)
+      const oversoldLows = [];
+      const overboughtHighs = [];
+      for (let i = start + 2; i < n - 1; i++) {
+        if (candles[i].c <= candles[i - 1].c && candles[i].c <= candles[i + 1].c && rsiArr[i] <= 36) {
+          oversoldLows.push({ i, p: candles[i].c, r: rsiArr[i] });
+        }
+        if (candles[i].c >= candles[i - 1].c && candles[i].c >= candles[i + 1].c && rsiArr[i] >= 64) {
+          overboughtHighs.push({ i, p: candles[i].c, r: rsiArr[i] });
+        }
+      }
+      if (oversoldLows.length >= 2) {
+        const a = oversoldLows[oversoldLows.length - 2];
+        const b = oversoldLows[oversoldLows.length - 1];
+        if (b.p < a.p && b.r > a.r + 1.5) {
+          return { type: "bull", text: `🟢 RSI 상승 다이버전스 컨펌 (${a.r.toFixed(0)}→${b.r.toFixed(0)})` };
+        }
+      }
+      if (overboughtHighs.length >= 2) {
+        const a = overboughtHighs[overboughtHighs.length - 2];
+        const b = overboughtHighs[overboughtHighs.length - 1];
+        if (b.p > a.p && b.r < a.r - 1.5) {
+          return { type: "bear", text: `🔴 RSI 하락 다이버전스 경고 (${a.r.toFixed(0)}→${b.r.toFixed(0)})` };
+        }
+      }
+      const lastRsi = rsiArr[n - 1];
+      if (lastRsi <= 32) return { type: "oversold", text: `RSI 과매도(${lastRsi.toFixed(0)}) · 다이버전스 대기` };
+      if (lastRsi >= 68) return { type: "overbought", text: `RSI 과매수(${lastRsi.toFixed(0)}) · 추격 주의` };
+      return { type: "none", text: `RSI ${lastRsi.toFixed(0)} (중립)` };
+    }
+
+    function extractMajorZigZag(candles, atr) {
+      const n = candles.length;
+      if (n < 12) return [];
+      const curr = candles[n - 1].c;
+      const thresh = Math.max(atr * 2.1, curr * 0.04);
       const pivots = [];
-      let dir = 0; // 1 = up, -1 = down
-      let lastIdx = 0, lastVal = sliceC[0].c;
+      let dir = 0, lastIdx = 0, lastVal = candles[0].c;
 
       for (let i = 1; i < n; i++) {
-        const h = sliceC[i].h, l = sliceC[i].l;
+        const c = candles[i];
+        const h = (c.h - Math.max(c.o, c.c)) > atr * 2.5 ? Math.max(c.o, c.c) : c.h;
+        const l = (Math.min(c.o, c.c) - c.l) > atr * 2.5 ? Math.min(c.o, c.c) : c.l;
         if (dir === 0) {
           if (h - lastVal >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "L" }); dir = 1; lastIdx = i; lastVal = h; }
           else if (lastVal - l >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "H" }); dir = -1; lastIdx = i; lastVal = l; }
         } else if (dir === 1) {
           if (h > lastVal) { lastIdx = i; lastVal = h; }
-          else if (lastVal - l >= thresh) {
-            pivots.push({ idx: lastIdx, price: lastVal, type: "H" });
-            dir = -1; lastIdx = i; lastVal = l;
-          }
+          else if (lastVal - l >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "H" }); dir = -1; lastIdx = i; lastVal = l; }
         } else {
           if (l < lastVal) { lastIdx = i; lastVal = l; }
-          else if (h - lastVal >= thresh) {
-            pivots.push({ idx: lastIdx, price: lastVal, type: "L" });
-            dir = 1; lastIdx = i; lastVal = h;
-          }
+          else if (h - lastVal >= thresh) { pivots.push({ idx: lastIdx, price: lastVal, type: "L" }); dir = 1; lastIdx = i; lastVal = h; }
         }
       }
       pivots.push({ idx: lastIdx, price: lastVal, type: dir === 1 ? "H" : "L" });
-
-      const curr = sliceC[n - 1].c;
-      const supports = [];
-      const targets = [];
-
-      if (pivots.length < 3) {
-        return { label: "🌊 엘리엇 파동: 방향성 응축(박스권 횡보)", supports, targets };
-      }
-
-      const pLast = pivots[pivots.length - 1];
-      const pPrev = pivots[pivots.length - 2];
-      const pPrev2 = pivots[pivots.length - 3];
-      const waveLen = Math.abs(pPrev.price - pPrev2.price);
-
-      // 최근 구조가 상승 추세(저점 상승 또는 상승 충격파)인지 조정파(A-B-C)인지 판별
-      if (pPrev2.type === "L" && pPrev.type === "H") {
-        // 상승 파동 후 눌림(2파 또는 4파 진행 중)
-        const retrace = (pPrev.price - curr) / Math.max(waveLen, 0.0001);
-        const isDeep = retrace >= 0.5;
-        const label = isDeep
-          ? "🌊 엘리엇: 상승 2파 심층 눌림 (3파 강세 준비)"
-          : "🌊 엘리엇: 상승 4파 건전 조정 (5파 돌파 대기)";
-        // 2파/4파 핵심 지지(0.382 / 0.618 되돌림) & 3파/5파 확장 목표(1.272 / 1.618)
-        supports.push({ price: pPrev.price - waveLen * 0.382, tag: "엘리엇 4파 지지", score: 2.9 });
-        supports.push({ price: pPrev.price - waveLen * 0.618, tag: "엘리엇 2파 지지", score: 3.1 });
-        targets.push({ price: pLast.price + waveLen * 1.0,   tag: "엘리엇 1:1 목표", score: 2.8 });
-        targets.push({ price: pLast.price + waveLen * 1.272, tag: "엘리엇 3파 확장", score: 3.1 });
-        targets.push({ price: pLast.price + waveLen * 1.618, tag: "엘리엇 1.618 확장", score: 2.9 });
-        return { label, supports, targets };
-      } else if (pPrev2.type === "H" && pPrev.type === "L") {
-        // 하락 A파 → 반등 B파 → C파 조정 진행 또는 반등 전환
-        const bounce = (curr - pPrev.price) / Math.max(waveLen, 0.0001);
-        const label = bounce < 0.382
-          ? "🌊 엘리엇: 조정 C파 바닥 탐색 구간 (분할 매집)"
-          : "🌊 엘리엇: 조정 B파 반등 저항 구간 (1차 익절 주의)";
-        // C파 1:1 / 1.272 하단 지지 + B파 되돌림 저항(0.382 / 0.618)
-        supports.push({ price: pLast.price - waveLen * 0.618, tag: "엘리엇 C파 0.618", score: 2.8 });
-        supports.push({ price: pLast.price - waveLen * 1.0,   tag: "엘리엇 C파 1:1 바닥", score: 3.1 });
-        targets.push({ price: pPrev.price + waveLen * 0.382,  tag: "엘리엇 B파 저항", score: 2.8 });
-        targets.push({ price: pPrev.price + waveLen * 0.618,  tag: "엘리엇 B파 0.618", score: 3.0 });
-        targets.push({ price: pPrev2.price,                   tag: "엘리엇 A파 기점", score: 2.9 });
-        return { label, supports, targets };
-      }
-      return { label: "🌊 엘리엇 파동: 추세 전환 탐색 구간", supports, targets };
+      return pivots;
     }
 
-    function computeProTradeLevels(candles, volumes, ma20Arr, ma40wArr, tf, currency) {
+    function computeProTradeLevels(candles, volumes, ma20Arr, ma40wArr, tf, currency, rsiArr) {
       const n = candles.length;
-      const last = candles[n - 1];
-      const curr = last.c;
+      const curr = candles[n - 1].c;
       const decimals = currency === "₩" ? (curr < 10 ? 2 : (curr < 100 ? 1 : 0)) : (curr < 10 ? 4 : 2);
-      const rN = (v) => Number(Math.max(v, currency === "₩" ? (curr < 10 ? 0.01 : 1) : 0.0001).toFixed(decimals));
+      const minTick = currency === "₩" ? (curr < 10 ? 0.01 : 1) : 0.0001;
+      const rN = (v) => Number(Math.max(v, minTick).toFixed(decimals));
+      const fmtShort = (v) => currency === "₩" ? `₩${Math.round(v).toLocaleString("ko-KR")}` : `$${Number(v).toFixed(2)}`;
 
-      const lookbackMap = { "15m": 96, "30m": 96, "1h": 120, "4h": 100, "1d": 90, "1w": 52, "1M": 24 };
-      const lb = Math.min(n, lookbackMap[tf] || 90);
-      const sliceC = candles.slice(n - lb);
-      const sliceV = (volumes && volumes.length === n) ? volumes.slice(n - lb) : sliceC.map(() => 1);
-
-      // 1) ATR(14) 실전 변동성
+      // ATR(14) — 일봉 ATR 손절 공식(바닥 저가 - ATR14) 및 스냅 허용폭용
       const trs = [];
-      for (let i = Math.max(1, n - 20); i < n; i++) {
+      for (let i = Math.max(1, n - 15); i < n; i++) {
         const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
         trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
       }
-      const rawAtr = trs.length ? trs.reduce((a, b) => a + b, 0) / trs.length : curr * 0.04;
-      const atrMinPct = { "15m": 0.004, "30m": 0.006, "1h": 0.009, "4h": 0.015, "1d": 0.025, "1w": 0.045, "1M": 0.07 }[tf] || 0.025;
-      const atrMaxPct = { "15m": 0.020, "30m": 0.028, "1h": 0.038, "4h": 0.055, "1d": 0.085, "1w": 0.115, "1M": 0.14 }[tf] || 0.085;
-      const atr = Math.max(curr * atrMinPct, Math.min(rawAtr, curr * atrMaxPct));
+      const atr = Math.max(curr * 0.01, trs.length ? trs.reduce((a, b) => a + b, 0) / trs.length : curr * 0.03);
 
-      const supportCandidates = [];
-      const resistCandidates = [];
+      // 1) 유효 사이클 과거 차트에서 강한 지지/저항선 + 넥라인(S/R Flip) + 대량 볼륨 바닥 추출
+      const recentHist = candles.slice(-Math.min(n, tf === "1M" ? 36 : 220));
+      const recentVols = (volumes && volumes.length === n) ? volumes.slice(-recentHist.length) : recentHist.map(() => 1);
+      const allZones = findHistoricalStrongSR(recentHist, recentVols, atr);
+      const strongSupports = allZones.filter(z => z.price < curr * 0.992 && z.price > 0).sort((a, b) => b.price - a.price);
+      const strongResists  = allZones.filter(z => z.price > curr * 1.008).sort((a, b) => a.price - b.price);
 
-      // 2) 스윙 피봇 지지·저항선 (좌우 3봉)
-      const w = sliceC.length >= 20 ? 3 : 2;
-      for (let i = w; i < sliceC.length - w; i++) {
-        let isLow = true, isHigh = true;
-        for (let k = 1; k <= w; k++) {
-          if (sliceC[i].l > sliceC[i - k].l || sliceC[i].l > sliceC[i + k].l) isLow = false;
-          if (sliceC[i].h < sliceC[i - k].h || sliceC[i].h < sliceC[i + k].h) isHigh = false;
-        }
-        if (isLow && sliceC[i].l > 0) supportCandidates.push({ price: sliceC[i].l, tag: "지지선", score: 3.0 });
-        if (isHigh && sliceC[i].h > 0) resistCandidates.push({ price: sliceC[i].h, tag: "저항선", score: 3.0 });
-      }
-
-      // 3) 거래량 매물대 (Volume Profile 24구간)
-      const activeLow = Math.min(...sliceC.map(c => c.l));
-      const activeHigh = Math.max(...sliceC.map(c => c.h));
-      const range = Math.max(activeHigh - activeLow, atr * 2);
-      const bins = 24;
-      const binVol = new Array(bins).fill(0);
-      sliceC.forEach((c, idx) => {
-        const typ = (c.h + c.l + c.c) / 3;
-        const b = Math.max(0, Math.min(bins - 1, Math.floor(((typ - activeLow) / range) * bins)));
-        binVol[b] += (sliceV[idx] || 1);
-      });
-      const avgVol = binVol.reduce((a, b) => a + b, 0) / bins;
-      for (let b = 0; b < bins; b++) {
-        if (binVol[b] >= avgVol * 1.25) {
-          const midP = activeLow + ((b + 0.5) / bins) * range;
-          if (midP < curr) supportCandidates.push({ price: midP, tag: "매물대", score: 2.8 });
-          else if (midP > curr) resistCandidates.push({ price: midP, tag: "매물대", score: 2.8 });
-        }
-      }
-
-      // 4) 엘리엇 파동 자동 감지 및 파동 목표/지지 추가
-      const elliott = detectElliottWave(sliceC, atr);
-      elliott.supports.forEach(x => { if (x.price > 0 && x.price < curr) supportCandidates.push(x); });
-      elliott.targets.forEach(x => { if (x.price > curr) resistCandidates.push(x); });
-
-      // 5) 피보나치 되돌림 & 확장 (0.382 / 0.5 / 0.618 / 0.786 / 1.272)
-      const recentSwingLow = Math.min(...sliceC.slice(-Math.min(30, sliceC.length)).map(c => c.l));
-      const recentSwingHigh = Math.max(...sliceC.slice(-Math.min(30, sliceC.length)).map(c => c.h));
-      const leg = Math.max(recentSwingHigh - recentSwingLow, atr * 2);
-      [
-        { p: recentSwingHigh - leg * 0.382, tag: "피보0.382" },
-        { p: recentSwingHigh - leg * 0.5,   tag: "피보0.5" },
-        { p: recentSwingHigh - leg * 0.618, tag: "피보0.618" },
-        { p: recentSwingHigh - leg * 0.786, tag: "피보0.786" },
-        { p: recentSwingLow,                tag: "전저점" }
-      ].forEach(x => { if (x.p > 0 && x.p < curr) supportCandidates.push({ price: x.p, tag: x.tag, score: 2.5 }); });
-
-      [
-        { p: recentSwingLow + leg * 0.382,  tag: "피보0.382" },
-        { p: recentSwingLow + leg * 0.5,    tag: "피보0.5" },
-        { p: recentSwingLow + leg * 0.618,  tag: "피보0.618" },
-        { p: recentSwingHigh,               tag: "전고점" },
-        { p: recentSwingHigh + leg * 0.272, tag: "피보1.272" }
-      ].forEach(x => { if (x.p > curr) resistCandidates.push({ price: x.p, tag: x.tag, score: 2.5 }); });
-
-      // 6) 다중 이동평균선 (20선 · 60선 · 120선 · 40주선)
+      // 2) 일봉 365일선(장기 추세 기준선) + 40주선 + 20/60선
+      const last40w = ma40wArr && ma40wArr.length ? ma40wArr[ma40wArr.length - 1] : null;
       const closesAll = candles.map(c => c.c);
-      const calcMa = (len) => {
-        if (closesAll.length < Math.min(len, 10)) return null;
-        const sl = closesAll.slice(-len);
-        return sl.reduce((a, b) => a + b, 0) / sl.length;
-      };
-      const maList = [
-        { val: ma20Arr && ma20Arr.length ? ma20Arr[ma20Arr.length - 1] : calcMa(20), tag: "20선", score: 2.6 },
-        { val: calcMa(60),  tag: "60선",  score: 2.7 },
-        { val: calcMa(120), tag: "120선", score: 2.8 },
-        { val: ma40wArr && ma40wArr.length ? ma40wArr[ma40wArr.length - 1] : null, tag: "40주선", score: 3.3 }
-      ];
-      maList.forEach(m => {
-        if (m.val && m.val > 0) {
-          if (m.val < curr) supportCandidates.push({ price: m.val, tag: m.tag, score: m.score });
-          else if (m.val > curr) resistCandidates.push({ price: m.val, tag: m.tag, score: m.score });
+      const ma365 = tf === "1d" && closesAll.length >= 120
+        ? closesAll.slice(-Math.min(365, closesAll.length)).reduce((a, b) => a + b, 0) / Math.min(365, closesAll.length)
+        : last40w; // 40주선(280일)을 분봉/주봉의 365일선 대리 추세선으로 활용
+      const isBullRegime = ma365 ? curr >= ma365 : true;
+
+      const maLevels = [
+        { price: ma20Arr && ma20Arr.length ? ma20Arr[ma20Arr.length - 1] : null, tag: "20선" },
+        { price: ma365, tag: tf === "1d" ? "365일선" : "40주선" }
+      ].filter(m => m.price && m.price > 0);
+
+      // 3) RSI 다이버전스(과매도/과매수 필터 적용)
+      const divInfo = detectRsiDivergence(candles, rsiArr);
+
+      // 4) 실제 파동 저점 ↔ 고점 추출 (현재가 기준 절대 금지!)
+      const waveWindow = candles.slice(-Math.min(n, tf === "1M" ? 30 : (tf === "1w" ? 72 : 140)));
+      const pivots = extractMajorZigZag(waveWindow, atr);
+
+      let waveLow = Math.min(...waveWindow.map(c => c.l));
+      let waveHigh = Math.max(...waveWindow.map(c => c.h));
+      let waveLowIdx = waveWindow.findIndex(c => c.l === waveLow);
+      let waveHighIdx = waveWindow.findIndex(c => c.h === waveHigh);
+
+      if (waveHigh > curr * 8 && pivots.length >= 2) {
+        const validHighs = pivots.filter(p => p.type === "H" && p.price <= curr * 8 && p.price > curr * 1.05);
+        if (validHighs.length) {
+          waveHigh = validHighs[validHighs.length - 1].price;
+          waveHighIdx = validHighs[validHighs.length - 1].idx;
         }
-      });
-
-      // 7) 다중 중첩(Confluence) 점수화 — 2개 이상 기법이 겹치는 가격대 최우선 선택 + 근거 조합 표시
-      let totalConfluenceHits = 0;
-      function pickConfluence(cands, minP, maxP, fallbackPrice, fallbackReason) {
-        const valid = cands.filter(c => c.price >= minP && c.price <= maxP);
-        if (!valid.length) return { price: rN(fallbackPrice), reason: fallbackReason, hits: 1 };
-
-        let best = valid[0], bestScore = -1, bestTags = [valid[0].tag];
-        valid.forEach(c => {
-          const cluster = valid.filter(o => Math.abs(o.price - c.price) <= atr * 0.5);
-          const uniqueTags = Array.from(new Set(cluster.map(o => o.tag)));
-          const score = c.score + (uniqueTags.length - 1) * 1.8;
-          if (score > bestScore) {
-            bestScore = score;
-            best = c;
-            bestTags = uniqueTags;
-          }
-        });
-        if (bestTags.length >= 2) totalConfluenceHits++;
-        const label = bestTags.length >= 2
-          ? `${bestTags.slice(0, 2).join("+")} (${bestTags.length}중 중첩)`
-          : `${bestTags[0]} 근거`;
-        return { price: rN(best.price), reason: label, hits: bestTags.length };
       }
 
-      // 1·2·3차 매수 + 최종 손절 (절대 음수 불가, 엄격한 순서 보장)
-      const b1Max = curr - Math.max(atr * 0.45, curr * 0.008);
-      const b1Min = Math.max(curr * 0.80, curr - atr * 1.5);
-      const buy1 = pickConfluence(supportCandidates, b1Min, b1Max, Math.min(b1Max, curr - atr * 0.85), "1차 눌림목 (ATR)");
+      const waveRange = Math.max(waveHigh - waveLow, atr * 3);
+      const isUpWave = waveLowIdx < waveHighIdx;
 
-      const b2Max = buy1.price - Math.max(atr * 0.55, curr * 0.012);
-      const b2Min = Math.max(buy1.price * 0.78, buy1.price - atr * 1.7);
-      const buy2 = pickConfluence(supportCandidates, b2Min, b2Max, Math.max(b2Min, Math.min(b2Max, buy1.price - atr * 1.05)), "2차 지지대 (ATR)");
+      // 매억남 0.382 / 0.618 규칙으로 임펄스 vs ABC 판별
+      const retracedFromHigh = (waveHigh - curr) / waveRange;
+      const bouncedFromLow = (curr - waveLow) / waveRange;
 
-      const b3Max = buy2.price - Math.max(atr * 0.55, curr * 0.015);
-      const b3Min = Math.max(buy2.price * 0.76, buy2.price - atr * 1.8);
-      const buy3 = pickConfluence(supportCandidates, b3Min, b3Max, Math.max(b3Min, Math.min(b3Max, buy2.price - atr * 1.1)), "3차 최종 방어선");
+      function snapToConfluence(targetPrice, baseTag, isSupport) {
+        const pool = isSupport ? strongSupports : strongResists;
+        const tol = Math.max(targetPrice * 0.04, atr * 0.75);
+        const nearSR = pool.filter(z => Math.abs(z.price - targetPrice) <= tol).sort((a, b) => b.strength - a.strength)[0];
+        const nearMA = maLevels.find(m => Math.abs(m.price - targetPrice) <= tol);
+        const tags = [baseTag];
+        let finalP = targetPrice;
+        if (nearSR) {
+          finalP = nearSR.price;
+          const srTag = nearSR.isFlip ? "넥라인(S/R)" : (nearSR.volBoost ? "대량볼륨지지" : `매물대(${nearSR.touches}회)`);
+          if (!baseTag.includes("매물대") || nearSR.isFlip || nearSR.volBoost) tags.push(srTag);
+        }
+        if (nearMA) tags.push(nearMA.tag);
+        if (isSupport && divInfo.type === "bull") tags.push("RSI상승다이버");
+        const reason = tags.length >= 2 ? `${tags.slice(0, 2).join("+")} (${tags.length}중)` : tags[0];
+        return { price: rN(finalP), reason, hits: tags.length };
+      }
 
-      const stopRaw = Math.max(buy3.price * 0.80, Math.min(buy3.price * 0.96, buy3.price - atr * 0.75));
-      const stop = { price: rN(stopRaw), reason: "전저점·파동 이탈 손절" };
+      let elliottLabel = "";
+      let buyCandidates = [];
+      let tpCandidates = [];
+      let stopObj = null;
 
-      // 1·2·3차 익절
-      const t1Min = curr + Math.max(atr * 0.9, curr * 0.015);
-      const t1Max = curr + atr * 2.4;
-      const tp1 = pickConfluence(resistCandidates, t1Min, t1Max, curr + atr * 1.5, "1차 저항 목표");
+      if (isUpWave) {
+        // [매억남 상승파 기준: 저점(0) → 고점(1) 피보나치]
+        // 1차 매수(30%): 0.618 구간 (상승파 핵심 방어선 / 38.2% 눌림)
+        // 2차 매수(40%): 0.500 구간 (중심 지지) 또는 0.382 구간 (바닥 반등 최다 빈도)
+        // 3차 매수(30%): 0.382 ~ 0.236 최하단 매물대
+        // 손절: 파동 기점(0 / waveLow) - 일봉 ATR(14) 이탈 (임펄스 무효화)
+        const lv618 = waveLow + waveRange * 0.618;
+        const lv500 = waveLow + waveRange * 0.500;
+        const lv382 = waveLow + waveRange * 0.382;
+        const lv236 = waveLow + waveRange * 0.236;
 
-      const t2Min = tp1.price + Math.max(atr * 1.0, curr * 0.02);
-      const t2Max = tp1.price + atr * 2.8;
-      const tp2 = pickConfluence(resistCandidates, t2Min, t2Max, tp1.price + atr * 1.8, "2차 중기 저항");
+        const waveType = retracedFromHigh >= 0.618
+          ? "ABC 복합조정 전환 주의 (0.618 이탈)"
+          : "상승 임펄스 눌림 (4파/2파 매집)";
+        elliottLabel = `🌊 ${waveType} (${fmtShort(waveLow)}→${fmtShort(waveHigh)})`;
 
-      const t3Min = tp2.price + Math.max(atr * 1.2, curr * 0.025);
-      const t3Max = tp2.price + atr * 3.6;
-      const tp3 = pickConfluence(resistCandidates, t3Min, t3Max, tp2.price + atr * 2.2, "3차 추세 확장");
+        const rawBuys = [
+          { p: lv618, tag: "피보0.618(1차핵심)" },
+          { p: lv500, tag: "피보0.5(2차중심)" },
+          { p: lv382, tag: "피보0.382(최다반등)" },
+          { p: lv236, tag: "피보0.236(최후방어)" },
+          { p: waveLow, tag: "파동기점 전저점" }
+        ].filter(x => x.p > 0 && x.p < curr * 0.992);
+
+        buyCandidates = rawBuys.map(x => snapToConfluence(x.p, x.tag, true));
+        stopObj = {
+          price: rN(tf === "1d" ? Math.max(waveLow * 0.85, waveLow - atr) : Math.max(waveLow * 0.94, waveLow - atr * 0.45)),
+          reason: tf === "1d" ? "바닥저가-ATR(14) 이탈" : "파동기점 전저점 이탈"
+        };
+
+        // 익절: 1차(반익절+본절) 0.382 반등/직전 매물대 → 2차 0.5~전고점 → 3차 1:1~1.618 확장
+        const rawTps = [
+          { p: curr + (waveHigh - curr) * 0.382, tag: "0.382 공통반등" },
+          { p: waveHigh,                         tag: "파동 전고점(1.0)" },
+          { p: waveLow + waveRange * 1.272,      tag: "엘리엇 1.272 확장" },
+          { p: waveLow + waveRange * 1.618,      tag: "엘리엇 1.618 확장" }
+        ].filter(x => x.p > curr * 1.015);
+        tpCandidates = rawTps.map(x => snapToConfluence(x.p, x.tag, false));
+      } else {
+        // [매억남 하락장/ABC 조정파 기준: 최고점 → 저점]
+        // 0.382 규칙: 반등이 0.382를 넘으면 하락 임펄스 폐기 → ABC 조정으로 판별
+        const abcStatus = bouncedFromLow >= 0.382
+          ? "ABC 반등 전환 (0.382 돌파 · 임펄스 폐기)"
+          : "하락 C파 바닥 탐색 (1:1 익스텐션 기준)";
+        elliottLabel = `🌊 ${abcStatus} (${fmtShort(waveHigh)}→${fmtShort(waveLow)})`;
+
+        const aWave = pivots.length >= 3 ? Math.abs(pivots[pivots.length - 2].price - pivots[pivots.length - 3].price) : waveRange * 0.55;
+        const bTop = pivots.length >= 2 && pivots[pivots.length - 1].type === "H" ? pivots[pivots.length - 1].price : Math.max(curr, waveLow + waveRange * 0.25);
+
+        const c0786 = Math.max(waveLow * 0.68, bTop - aWave * 0.786);
+        const c1000 = Math.max(waveLow * 0.56, bTop - aWave * 1.000); // 매억남 1:1 익스텐션!
+        const c1272 = Math.max(waveLow * 0.45, bTop - aWave * 1.272);
+
+        const rawBuys = [];
+        if (strongSupports[0]) rawBuys.push({ p: strongSupports[0].price, tag: strongSupports[0].isFlip ? "넥라인 강지지" : `1차매물대(${strongSupports[0].touches}회)` });
+        if (waveLow < curr * 0.988) rawBuys.push({ p: waveLow, tag: "직전 바닥 전저점" });
+        rawBuys.push({ p: c0786, tag: "C파 0.786(직전지지)" });
+        rawBuys.push({ p: c1000, tag: "C파 1:1 익스텐션" });
+        rawBuys.push({ p: c1272, tag: "C파 1.272 최하단" });
+        if (strongSupports[1]) rawBuys.push({ p: strongSupports[1].price, tag: `2차매물대(${strongSupports[1].touches}회)` });
+
+        buyCandidates = rawBuys
+          .filter(x => x.p > 0 && x.p < curr * 0.992)
+          .map(x => snapToConfluence(x.p, x.tag, true));
+
+        // 매억남 하락-반등 익절 공식: 1차 0.382(반익절+본절) → 2차 0.5(강저항/추세선돌파목표) → 3차 0.618~0.786
+        const rawTps = [
+          { p: waveLow + waveRange * 0.382, tag: "피보0.382(반익절)" },
+          { p: waveLow + waveRange * 0.500, tag: "피보0.5(강저항)" },
+          { p: waveLow + waveRange * 0.618, tag: "피보0.618(목표)" },
+          { p: waveLow + waveRange * 0.786, tag: "피보0.786(최종)" }
+        ].filter(x => x.p > curr * 1.015);
+        strongResists.slice(0, 3).forEach(r => rawTps.push({ p: r.price, tag: r.isFlip ? "넥라인 저항" : `매물대저항(${r.touches}회)` }));
+        tpCandidates = rawTps.map(x => snapToConfluence(x.p, x.tag, false));
+      }
+
+      function dedupeOrdered(list, desc, refPrice) {
+        const sorted = list.slice().sort((a, b) => desc ? (b.price - a.price) : (a.price - b.price));
+        const out = [];
+        for (const item of sorted) {
+          const prev = out.length ? out[out.length - 1].price : refPrice;
+          const gap = Math.abs(item.price - prev) / Math.max(prev, minTick);
+          if (gap >= 0.025) out.push(item);
+        }
+        return out;
+      }
+
+      const orderedBuys = dedupeOrdered(buyCandidates, true, curr);
+      const buy1 = orderedBuys[0] || { price: rN(curr * 0.94), reason: "피보0.618·1차지지", hits: 1 };
+      const buy2 = orderedBuys[1] || { price: rN(buy1.price * 0.89), reason: "피보0.5·2차지지", hits: 1 };
+      const buy3 = orderedBuys[2] || { price: rN(buy2.price * 0.86), reason: "피보0.382·최하단", hits: 1 };
+
+      // 손절가: 3차 매수 하단 (일봉은 바닥-ATR14 공식)
+      const stopPrice = (stopObj && stopObj.price < buy3.price * 0.97 && stopObj.price > buy3.price * 0.72)
+        ? stopObj.price
+        : rN(Math.max(buy3.price * 0.85, buy3.price - (tf === "1d" ? atr : atr * 0.75)));
+      const stop = {
+        price: stopPrice,
+        reason: (stopObj && stopPrice === stopObj.price) ? stopObj.reason : (tf === "1d" ? "바닥저가-ATR(14) 손절" : "전저점·근거 이탈 손절")
+      };
+
+      const orderedTps = dedupeOrdered(tpCandidates, false, curr);
+      const tp1 = orderedTps[0] || { price: rN(curr * 1.10), reason: "피보0.382(반익절)", hits: 1 };
+      const tp2 = orderedTps[1] || { price: rN(tp1.price * 1.16), reason: "피보0.5(중심저항)", hits: 1 };
+      const tp3 = orderedTps[2] || { price: rN(tp2.price * 1.20), reason: "피보0.618(최종목표)", hits: 1 };
+
+      const rr1 = Number(((tp1.price - buy1.price) / Math.max(buy1.price - stop.price, minTick)).toFixed(2));
+      const rr2 = Number(((tp2.price - buy1.price) / Math.max(buy1.price - stop.price, minTick)).toFixed(2));
+      const rrNow = Number(((tp1.price - curr) / Math.max(curr - stop.price, minTick)).toFixed(2));
+      const hitCount = [buy1, buy2, buy3, tp1, tp2, tp3].filter(x => (x.hits || 1) >= 2).length;
+
+      // 매억남 항목 6: 매매 금지(관망) 자동 판별 + 계좌 2% 리스크 비중 계산
+      const stopDistPct = Math.max(1, ((buy1.price - stop.price) / Math.max(buy1.price, minTick)) * 100);
+      const recWeight2Pct = Math.min(100, Math.round((2 / stopDistPct) * 100)); // 총 계좌 2% 손절 기준 적정 투입 비중
+
+      // 150봉 최고점 대비 -30% 이상 하락 ('하락 끝 매매법' 해당 여부)
+      const high150 = Math.max(...candles.slice(-Math.min(150, n)).map(c => c.h));
+      const dd150Pct = high150 > 0 ? ((high150 - curr) / high150) * 100 : 0;
+      const dropEndTag = (tf === "1d" && dd150Pct >= 30) ? ` · 하락끝(-${dd150Pct.toFixed(0)}%)` : "";
+
+      let verdictText = "";
+      let verdictTone = "emerald";
+      let stateTag = "IDLE(관망)";
+      if (divInfo.type === "bear" || divInfo.type === "overbought") {
+        verdictText = `⛔ 추격 매수 금지 (${divInfo.text})`;
+        verdictTone = "rose";
+        stateTag = "NO_TRADE";
+      } else if (rr2 < 2.0) {
+        verdictText = `⛔ 관망 권장 (손익비 1:${rr2} < 1:2 미달)`;
+        verdictTone = "amber";
+        stateTag = "IDLE(관망)";
+      } else if (hitCount >= 2 || divInfo.type === "bull") {
+        verdictText = `✅ 진입 대기 (손익비 1:${rr2} · 2%손절 비중 ${recWeight2Pct}%${dropEndTag})`;
+        verdictTone = "emerald";
+        stateTag = "ENTRY_READY";
+      } else {
+        verdictText = `⚠️ 확인 매수 대기 (타점+RSI 반등 컨펌 후 진입 · 비중 ${recWeight2Pct}%${dropEndTag})`;
+        verdictTone = "amber";
+        stateTag = "CONFIRM_WAIT";
+      }
+
+      const regimeTxt = ma365 ? `${tf === "1d" ? "365일선" : "40주선"} ${isBullRegime ? "위(상승장)" : "아래(하락장)"}` : "";
+      const metaInfo = `${regimeTxt} · ${divInfo.text}`;
 
       const pct = (p) => {
         const d = ((p / curr) - 1) * 100;
@@ -1878,8 +2001,11 @@
       };
 
       return {
-        elliottLabel: elliott.label,
-        confluenceSummary: totalConfluenceHits > 0 ? `다중 중첩 ${totalConfluenceHits}구간 포착` : "구조·ATR 기준 산출",
+        elliottLabel,
+        confluenceSummary: `${stateTag} · 중첩 ${hitCount}구간`,
+        verdictText,
+        verdictTone,
+        metaInfo,
         buy1: { ...buy1, pct: pct(buy1.price) },
         buy2: { ...buy2, pct: pct(buy2.price) },
         buy3: { ...buy3, pct: pct(buy3.price) },
@@ -1887,8 +2013,8 @@
         tp1:  { ...tp1,  pct: pct(tp1.price) },
         tp2:  { ...tp2,  pct: pct(tp2.price) },
         tp3:  { ...tp3,  pct: pct(tp3.price) },
-        rr1:  Number(((tp1.price - buy1.price) / Math.max(buy1.price - stop.price, 0.0001)).toFixed(2)),
-        rrNow: Number(((tp1.price - curr) / Math.max(curr - stop.price, 0.0001)).toFixed(2))
+        rr1,
+        rrNow
       };
     }
 
@@ -2152,7 +2278,7 @@
       }
 
       // 실전 프로 차트 분석 엔진 실행 (현재 타임프레임 실제 캔들 기반 1·2·3차 매수/손절/1·2·3차 익절)
-      const pro = computeProTradeLevels(fullS.candles, fullS.volumes, fullS.ma20, fullS.ma40w, activeTimeframe, a.currency);
+      const pro = computeProTradeLevels(fullS.candles, fullS.volumes, fullS.ma20, fullS.ma40w, activeTimeframe, a.currency, fullS.rsi);
       a.pro_levels = pro;
       a.risk_plan.entry_1 = pro.buy1.price;
       a.risk_plan.entry_2 = pro.buy2.price;
@@ -2230,6 +2356,13 @@
       const cfEl = document.getElementById("confluenceSummary");
       if (ewEl && pro.elliottLabel) ewEl.textContent = pro.elliottLabel;
       if (cfEl && pro.confluenceSummary) cfEl.textContent = pro.confluenceSummary;
+      const vbEl = document.getElementById("maeuknamVerdictBadge");
+      const miEl = document.getElementById("maeuknamMetaInfo");
+      if (vbEl && pro.verdictText) {
+        vbEl.textContent = pro.verdictText;
+        vbEl.className = `font-bold ${pro.verdictTone === "emerald" ? "text-emerald-300" : (pro.verdictTone === "rose" ? "text-rose-300" : "text-amber-300")}`;
+      }
+      if (miEl && pro.metaInfo) miEl.textContent = pro.metaInfo;
 
       // 최신 캔들 OHLC 기본 표시
       const lastCd = s.candles[s.candles.length - 1];
