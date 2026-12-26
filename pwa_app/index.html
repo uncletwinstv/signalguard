@@ -53,7 +53,7 @@
           <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI</h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SignalGuard AI <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 align-middle">v5</span></h1>
           <p class="text-[11px] text-slate-400 truncate">거시 · 트렌드 · 차트 매집 종합 판단 시스템</p>
         </div>
       </div>
@@ -430,19 +430,52 @@
           </div>
         </div>
 
-        <!-- 차트 하단: 목표 · 진입 · 손절 금액 안내 바 (툴팁 대신 깔끔하게 하단 표시) -->
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <div class="rounded-xl bg-amber-950/30 border border-amber-500/35 px-2.5 py-2 text-center">
-            <div class="text-[10px] font-semibold text-amber-300">1차 목표 라인</div>
-            <div id="chartTargetVal" class="text-xs sm:text-sm font-extrabold text-amber-400 mt-0.5">-</div>
+        <!-- 차트 하단: 프로 차트 분석 기반 7단계 매수·손절·익절 라인 (매물대·피봇·피보나치·ATR 실전 산출) -->
+        <div class="pt-1.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <span class="text-[11px] font-bold text-slate-200">실전 차트 분석 라인 (피봇·매물대·피보나치·ATR)</span>
+            <span id="priceSourceBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">바이낸스 차트 연동</span>
           </div>
-          <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/35 px-2.5 py-2 text-center">
-            <div class="text-[10px] font-semibold text-emerald-300">1차 진입 라인</div>
-            <div id="chartEntryVal" class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">-</div>
+          <!-- 매수 1·2·3차 + 최종 손절 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/35 px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-emerald-300">1차 매수</span><span id="proBuy1Pct" class="text-emerald-400/80">-</span></div>
+              <div id="proBuy1Val" class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">-</div>
+              <div id="proBuy1Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
+            </div>
+            <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/25 px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-emerald-300">2차 매수</span><span id="proBuy2Pct" class="text-emerald-400/80">-</span></div>
+              <div id="proBuy2Val" class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5">-</div>
+              <div id="proBuy2Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
+            </div>
+            <div class="rounded-xl bg-teal-950/25 border border-teal-500/25 px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-teal-300">3차 매수</span><span id="proBuy3Pct" class="text-teal-400/80">-</span></div>
+              <div id="proBuy3Val" class="text-xs sm:text-sm font-extrabold text-teal-300 mt-0.5">-</div>
+              <div id="proBuy3Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
+            </div>
+            <div class="rounded-xl bg-rose-950/35 border border-rose-500/40 px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-rose-300">최종 손절</span><span id="proStopPct" class="text-rose-400/80">-</span></div>
+              <div id="proStopVal" class="text-xs sm:text-sm font-extrabold text-rose-400 mt-0.5">-</div>
+              <div id="proStopReason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
+            </div>
           </div>
-          <div class="rounded-xl bg-rose-950/30 border border-rose-500/35 px-2.5 py-2 text-center">
-            <div class="text-[10px] font-semibold text-rose-300">최종 손절 라인</div>
-            <div id="chartStopVal" class="text-xs sm:text-sm font-extrabold text-rose-400 mt-0.5">-</div>
+          <!-- 익절 1·2·3차 -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="rounded-xl bg-amber-950/30 border border-amber-500/35 px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-amber-300">1차 익절</span><span id="proTp1Pct" class="text-amber-400/80">-</span></div>
+              <div id="proTp1Val" class="text-xs sm:text-sm font-extrabold text-amber-400 mt-0.5">-</div>
+              <div id="proTp1Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
+            </div>
+            <div class="rounded-xl bg-amber-950/20 border border-amber-500/25 px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-amber-200">2차 익절</span><span id="proTp2Pct" class="text-amber-300/80">-</span></div>
+              <div id="proTp2Val" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">-</div>
+              <div id="proTp2Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
+            </div>
+            <div class="rounded-xl bg-orange-950/25 border border-orange-500/30 px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px]"><span class="font-bold text-orange-300">3차 익절</span><span id="proTp3Pct" class="text-orange-400/80">-</span></div>
+              <div id="proTp3Val" class="text-xs sm:text-sm font-extrabold text-orange-300 mt-0.5">-</div>
+              <div id="proTp3Reason" class="text-[10px] text-slate-400 mt-0.5 truncate">-</div>
+            </div>
           </div>
         </div>
 
@@ -1289,7 +1322,10 @@
     function updateCategoryButtons() {
       document.querySelectorAll(".cat-btn").forEach(b => {
         const on = b.dataset.cat === activeCategory;
-        b.classList.toggle("pill-active", on);
+        const isWatch = b.dataset.cat === "WATCH";
+        b.className = `cat-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold border transition truncate ${
+          on ? "pill-active" : (isWatch ? "bg-slate-900 border-slate-800 text-amber-300 hover:text-amber-200" : "bg-slate-900 border-slate-800 text-slate-300 hover:text-white")
+        }`;
       });
     }
 
@@ -1316,7 +1352,12 @@
       }
 
       if (q) {
-        pool = pool.filter(x => x.name.toLowerCase().includes(q) || x.ticker.toLowerCase().includes(q));
+        let filtered = pool.filter(x => x.name.toLowerCase().includes(q) || x.ticker.toLowerCase().includes(q));
+        if (!filtered.length) {
+          const allMarkets = [...MARKET_CATALOG.UPBIT, ...MARKET_CATALOG.SP100, ...MARKET_CATALOG.KOSPI, ...MARKET_CATALOG.KOSDAQ];
+          filtered = allMarkets.filter(x => x.name.toLowerCase().includes(q) || x.ticker.toLowerCase().includes(q));
+        }
+        pool = filtered;
       }
 
       if (!pool.length) {
@@ -1387,7 +1428,7 @@
 
     function renderAssetBar() {
       const a = getActiveAsset();
-      document.getElementById("activeTickerPill").textContent = `${a.name} (${a.ticker}) · ${fmtPrice(a.current_price, a.currency)}`;
+      const krwSub = a.currency === "$" ? ` (약 ₩${Math.round(a.current_price * usdKrwRate).toLocaleString("ko-KR")})` : ""; document.getElementById("activeTickerPill").textContent = `${a.name} (${a.ticker}) · ${fmtPrice(a.current_price, a.currency)}${krwSub}`;
       const isFav = watchlist.includes(a.ticker);
       document.getElementById("watchStarIcon").textContent = isFav ? "★" : "☆";
       document.getElementById("watchBtnLabel").textContent = isFav ? "관심종목 해제" : "관심종목 추가";
@@ -1522,25 +1563,273 @@
       } catch (_) {}
     }
 
+    // =========================================================================
+    // 1) 업비트 실시간 원화 시세 WebSocket (김프 반영) + 바이낸스 전체 과거 차트 결합
+    // =========================================================================
+    const upbitLivePrices = {};     // e.g. "KRW-FIL": 612
+    const binanceLiveUsdt = {};     // e.g. "FILUSDT": 0.415
+    let upbitWs = null;
+    let upbitSubKey = "";
+
+    function ensureUpbitWebSocket(extraTickers = []) {
+      const wantSet = new Set(["KRW-BTC", "KRW-ETH", "KRW-FIL", "KRW-XRP", "KRW-SOL", "KRW-DOGE", "KRW-ADA", "KRW-SUI"]);
+      extraTickers.forEach(t => { if (t && t.startsWith("KRW-")) wantSet.add(t); });
+      const active = getActiveAsset();
+      if (active && active.ticker && active.ticker.startsWith("KRW-")) wantSet.add(active.ticker);
+      watchlist.forEach(t => { if (t && t.startsWith("KRW-")) wantSet.add(t); });
+
+      const codes = Array.from(wantSet).slice(0, 40);
+      const key = codes.slice().sort().join(",");
+      if (upbitWs && upbitWs.readyState === WebSocket.OPEN && key === upbitSubKey) return;
+      upbitSubKey = key;
+
+      try {
+        if (upbitWs) { try { upbitWs.close(); } catch (_) {} }
+        upbitWs = new WebSocket("wss://api.upbit.com/websocket/v1");
+        upbitWs.binaryType = "blob";
+        upbitWs.onopen = () => {
+          upbitWs.send(JSON.stringify([
+            { ticket: "signalguard_pro" },
+            { type: "ticker", codes }
+          ]));
+        };
+        upbitWs.onmessage = async (ev) => {
+          try {
+            const txt = ev.data instanceof Blob ? await ev.data.text() : ev.data;
+            const d = JSON.parse(txt);
+            if (d && d.code && d.trade_price > 0) {
+              const prev = upbitLivePrices[d.code];
+              upbitLivePrices[d.code] = Number(d.trade_price);
+              const chgPct = typeof d.signed_change_rate === "number" ? Number((d.signed_change_rate * 100).toFixed(2)) : null;
+              applyLivePriceToAsset(d.code, Number(d.trade_price), chgPct);
+              const cur = getActiveAsset();
+              if (cur && cur.ticker === d.code) {
+                document.getElementById("activeTickerPill").textContent = `${cur.name} (${cur.ticker}) · ${fmtPrice(cur.current_price, cur.currency)}`;
+                if (activeTab === "overview") renderOverview(cur);
+                // 최초 업비트 가격 수신 시 차트 가격도 업비트 시세로 즉시 동기화
+                if (!prev && activeTab === "chart") {
+                  liveKlineCache = {};
+                  renderCharts(cur);
+                }
+              }
+            }
+          } catch (_) {}
+        };
+        upbitWs.onerror = () => {};
+      } catch (_) {}
+    }
+
+    function getEffectiveCryptoMultiplier(ticker, sym, lastUsdt) {
+      const upbitP = upbitLivePrices[ticker];
+      const binP = binanceLiveUsdt[sym] || lastUsdt;
+      if (upbitP && upbitP > 0 && binP && binP > 0) {
+        const effMult = upbitP / binP;
+        const kimpPct = ((effMult / usdKrwRate) - 1) * 100;
+        return { mult: effMult, isUpbitSynced: true, kimpPct };
+      }
+      return { mult: usdKrwRate, isUpbitSynced: false, kimpPct: 0 };
+    }
+
+    // =========================================================================
+    // 2) 차트 고수 실전 분석 엔진 (스윙 피봇 + 거래량 매물대 + 피보나치 + ATR + 이평선)
+    //    → 1·2·3차 매수 / 최종 손절 / 1·2·3차 익절 (절대 음수 불가, 타임프레임별 자동 최적화)
+    // =========================================================================
+    function computeProTradeLevels(candles, volumes, ma20Arr, ma40wArr, tf, currency) {
+      const n = candles.length;
+      const last = candles[n - 1];
+      const curr = last.c;
+      const decimals = currency === "₩" ? (curr < 10 ? 2 : (curr < 100 ? 1 : 0)) : (curr < 10 ? 4 : 2);
+      const rN = (v) => Number(Math.max(v, currency === "₩" ? (curr < 10 ? 0.01 : 1) : 0.0001).toFixed(decimals));
+
+      // 타임프레임별 활성 분석 구간 (월봉에서 5년 전 30만원 거품이 현재 580원 분석을 망치지 않도록)
+      const lookbackMap = { "15m": 96, "30m": 96, "1h": 120, "4h": 100, "1d": 90, "1w": 52, "1M": 24 };
+      const lb = Math.min(n, lookbackMap[tf] || 90);
+      const sliceC = candles.slice(n - lb);
+      const sliceV = (volumes && volumes.length === n) ? volumes.slice(n - lb) : sliceC.map(() => 1);
+
+      // 1) ATR(14) 실전 변동성 계산
+      const trs = [];
+      for (let i = Math.max(1, n - 20); i < n; i++) {
+        const h = candles[i].h, l = candles[i].l, pc = candles[i - 1].c;
+        trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
+      }
+      const rawAtr = trs.length ? trs.reduce((a, b) => a + b, 0) / trs.length : curr * 0.04;
+      // 변동성 상·하한 안전 클램프 (타임프레임별 실전 매매 범위)
+      const atrMinPct = { "15m": 0.004, "30m": 0.006, "1h": 0.009, "4h": 0.015, "1d": 0.025, "1w": 0.045, "1M": 0.07 }[tf] || 0.025;
+      const atrMaxPct = { "15m": 0.020, "30m": 0.028, "1h": 0.038, "4h": 0.055, "1d": 0.085, "1w": 0.115, "1M": 0.14 }[tf] || 0.085;
+      const atr = Math.max(curr * atrMinPct, Math.min(rawAtr, curr * atrMaxPct));
+
+      // 2) 스윙 피봇 고점/저점 탐색 (좌우 3봉 기준)
+      const pivotLows = [], pivotHighs = [];
+      const w = sliceC.length >= 20 ? 3 : 2;
+      for (let i = w; i < sliceC.length - w; i++) {
+        let isLow = true, isHigh = true;
+        for (let k = 1; k <= w; k++) {
+          if (sliceC[i].l > sliceC[i - k].l || sliceC[i].l > sliceC[i + k].l) isLow = false;
+          if (sliceC[i].h < sliceC[i - k].h || sliceC[i].h < sliceC[i + k].h) isHigh = false;
+        }
+        if (isLow && sliceC[i].l > 0) pivotLows.push({ price: sliceC[i].l, reason: "직전 스윙 저점 지지", score: 3 });
+        if (isHigh && sliceC[i].h > 0) pivotHighs.push({ price: sliceC[i].h, reason: "직전 스윙 고점 저항", score: 3 });
+      }
+
+      // 3) 거래량 매물대 프로파일 (Volume Profile 24구간)
+      const activeLow = Math.min(...sliceC.map(c => c.l));
+      const activeHigh = Math.max(...sliceC.map(c => c.h));
+      const range = Math.max(activeHigh - activeLow, atr * 2);
+      const bins = 24;
+      const binVol = new Array(bins).fill(0);
+      sliceC.forEach((c, idx) => {
+        const typ = (c.h + c.l + c.c) / 3;
+        const b = Math.max(0, Math.min(bins - 1, Math.floor(((typ - activeLow) / range) * bins)));
+        binVol[b] += (sliceV[idx] || 1);
+      });
+      const avgVol = binVol.reduce((a, b) => a + b, 0) / bins;
+      const volSupports = [], volResists = [];
+      for (let b = 0; b < bins; b++) {
+        if (binVol[b] >= avgVol * 1.25) {
+          const midP = activeLow + ((b + 0.5) / bins) * range;
+          if (midP < curr) volSupports.push({ price: midP, reason: "거래량 매물대 지지", score: 2.8 });
+          else if (midP > curr) volResists.push({ price: midP, reason: "거래량 매물대 저항", score: 2.8 });
+        }
+      }
+
+      // 4) 피보나치 되돌림 & 확장 + 이동평균선(20선·40주선) 후보 수집
+      const recentSwingLow = Math.min(...sliceC.slice(-Math.min(30, sliceC.length)).map(c => c.l));
+      const recentSwingHigh = Math.max(...sliceC.slice(-Math.min(30, sliceC.length)).map(c => c.h));
+      const leg = Math.max(recentSwingHigh - recentSwingLow, atr * 2);
+
+      const supportCandidates = [...pivotLows, ...volSupports];
+      const resistCandidates = [...pivotHighs, ...volResists];
+
+      [
+        { p: recentSwingHigh - leg * 0.382, r: "피보 0.382 되돌림" },
+        { p: recentSwingHigh - leg * 0.5,   r: "피보 0.500 중심선" },
+        { p: recentSwingHigh - leg * 0.618, r: "피보 0.618 황금비" },
+        { p: recentSwingHigh - leg * 0.786, r: "피보 0.786 심층 지지" },
+        { p: recentSwingLow,                r: "최근 구간 전저점" }
+      ].forEach(x => {
+        if (x.p > 0 && x.p < curr) supportCandidates.push({ price: x.p, reason: x.r, score: 2.2 });
+      });
+
+      [
+        { p: recentSwingLow + leg * 0.382, r: "피보 0.382 반등 저항" },
+        { p: recentSwingLow + leg * 0.5,   r: "피보 0.500 중심 저항" },
+        { p: recentSwingLow + leg * 0.618, r: "피보 0.618 반등 목표" },
+        { p: recentSwingHigh,              r: "최근 스윙 고점" },
+        { p: recentSwingHigh + leg * 0.272, r: "피보 1.272 추세 확장" }
+      ].forEach(x => {
+        if (x.p > curr) resistCandidates.push({ price: x.p, reason: x.r, score: 2.2 });
+      });
+
+      const lastMa20 = ma20Arr && ma20Arr.length ? ma20Arr[ma20Arr.length - 1] : null;
+      const lastMa40w = ma40wArr && ma40wArr.length ? ma40wArr[ma40wArr.length - 1] : null;
+      if (lastMa20 && lastMa20 > 0) {
+        if (lastMa20 < curr) supportCandidates.push({ price: lastMa20, reason: "20선 동적 지지", score: 2.6 });
+        else if (lastMa20 > curr) resistCandidates.push({ price: lastMa20, reason: "20선 단기 저항", score: 2.6 });
+      }
+      if (lastMa40w && lastMa40w > 0) {
+        if (lastMa40w < curr) supportCandidates.push({ price: lastMa40w, reason: "40주선 장기 지지", score: 3.2 });
+        else if (lastMa40w > curr) resistCandidates.push({ price: lastMa40w, reason: "40주선 핵심 저항", score: 3.2 });
+      }
+
+      // 5) 구간별 최적 지지선(1·2·3차 매수) 선택 (중첩 시 가점, 없으면 ATR 구조 기반)
+      function pickBest(cands, minP, maxP, fallbackPrice, fallbackReason) {
+        const valid = cands.filter(c => c.price >= minP && c.price <= maxP);
+        if (!valid.length) return { price: rN(fallbackPrice), reason: fallbackReason };
+        // 근접 후보 중첩 가점 계산
+        let best = valid[0], bestScore = -1;
+        valid.forEach(c => {
+          const confluence = valid.filter(o => Math.abs(o.price - c.price) <= atr * 0.45).length;
+          const total = c.score + (confluence - 1) * 1.1;
+          if (total > bestScore) { bestScore = total; best = c; }
+        });
+        return { price: rN(best.price), reason: best.reason };
+      }
+
+      // 1차 매수: 현재가 대비 -0.5*ATR ~ -1.5*ATR
+      const b1Max = curr - Math.max(atr * 0.45, curr * 0.008);
+      const b1Min = Math.max(curr * 0.80, curr - atr * 1.5);
+      const buy1 = pickBest(supportCandidates, b1Min, b1Max, Math.min(b1Max, curr - atr * 0.85), "눌림목 1차 지지 (ATR)");
+
+      // 2차 매수: 1차 매수 대비 -0.6*ATR ~ -1.7*ATR (항상 1차 매수보다 낮음)
+      const b2Max = buy1.price - Math.max(atr * 0.55, curr * 0.012);
+      const b2Min = Math.max(buy1.price * 0.78, buy1.price - atr * 1.7);
+      const buy2 = pickBest(supportCandidates, b2Min, b2Max, Math.max(b2Min, Math.min(b2Max, buy1.price - atr * 1.05)), "핵심 매물대 2차 지지");
+
+      // 3차 매수: 2차 매수 대비 -0.6*ATR ~ -1.8*ATR (항상 2차 매수보다 낮고 양수 보장)
+      const b3Max = buy2.price - Math.max(atr * 0.55, curr * 0.015);
+      const b3Min = Math.max(buy2.price * 0.76, buy2.price - atr * 1.8);
+      const buy3 = pickBest(supportCandidates, b3Min, b3Max, Math.max(b3Min, Math.min(b3Max, buy2.price - atr * 1.1)), "최종 방어 전저점 지지");
+
+      // 최종 손절: 3차 매수 하단 구조 이탈 (항상 3차 매수보다 낮고 절대 음수 불가)
+      const stopRaw = Math.max(buy3.price * 0.80, Math.min(buy3.price * 0.96, buy3.price - atr * 0.75));
+      const stop = { price: rN(stopRaw), reason: "전저점 이탈 + ATR 손절" };
+
+      // 1차 익절: 현재가 대비 +0.9*ATR ~ +2.4*ATR
+      const t1Min = curr + Math.max(atr * 0.9, curr * 0.015);
+      const t1Max = curr + atr * 2.4;
+      const tp1 = pickBest(resistCandidates, t1Min, t1Max, curr + atr * 1.5, "단기 저항선 1차 익절");
+
+      // 2차 익절: 1차 익절 대비 +1.0*ATR ~ +2.8*ATR
+      const t2Min = tp1.price + Math.max(atr * 1.0, curr * 0.02);
+      const t2Max = tp1.price + atr * 2.8;
+      const tp2 = pickBest(resistCandidates, t2Min, t2Max, tp1.price + atr * 1.8, "중기 매물대 2차 익절");
+
+      // 3차 익절: 2차 익절 대비 +1.2*ATR ~ +3.6*ATR
+      const t3Min = tp2.price + Math.max(atr * 1.2, curr * 0.025);
+      const t3Max = tp2.price + atr * 3.6;
+      const tp3 = pickBest(resistCandidates, t3Min, t3Max, tp2.price + atr * 2.2, "추세 확장 3차 목표");
+
+      const pct = (p) => {
+        const d = ((p / curr) - 1) * 100;
+        return `${d >= 0 ? "+" : ""}${d.toFixed(1)}%`;
+      };
+
+      return {
+        buy1: { ...buy1, pct: pct(buy1.price) },
+        buy2: { ...buy2, pct: pct(buy2.price) },
+        buy3: { ...buy3, pct: pct(buy3.price) },
+        stop: { ...stop, pct: pct(stop.price) },
+        tp1:  { ...tp1,  pct: pct(tp1.price) },
+        tp2:  { ...tp2,  pct: pct(tp2.price) },
+        tp3:  { ...tp3,  pct: pct(tp3.price) },
+        rr1:  Number(((tp1.price - buy1.price) / Math.max(buy1.price - stop.price, 0.0001)).toFixed(2)),
+        rrNow: Number(((tp1.price - curr) / Math.max(curr - stop.price, 0.0001)).toFixed(2))
+      };
+    }
+
     async function fetchRealCryptoSeries(asset, tf) {
       const sym = toBinanceSymbol(asset.ticker);
       if (!sym) return null;
-      const cacheKey = `${sym}_${tf}`;
-      if (liveKlineCache[cacheKey] && (Date.now() - liveKlineCache[cacheKey].ts < 15000)) {
+      if (asset.ticker.startsWith("KRW-")) ensureUpbitWebSocket([asset.ticker]);
+
+      const cacheKey = `${sym}_${tf}_${upbitLivePrices[asset.ticker] ? "UP" : "FX"}`;
+      if (liveKlineCache[cacheKey] && (Date.now() - liveKlineCache[cacheKey].ts < 12000)) {
         return liveKlineCache[cacheKey].data;
       }
       try {
-        const mult = asset.currency === "₩" ? usdKrwRate : 1;
+        const limitN = (tf === "1M" || tf === "1w") ? 200 : 300;
         const [kResp, wResp] = await Promise.all([
-          fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=160`),
+          fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${tf}&limit=${limitN}`),
           fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1w&limit=60`)
         ]);
         if (!kResp.ok) return null;
         const raw = await kResp.json();
-        const decimals = asset.currency === "₩" ? 0 : (Number(raw[raw.length - 1][4]) < 10 ? 4 : 2);
+        if (!raw || !raw.length) return null;
+
+        const lastUsdt = Number(raw[raw.length - 1][4]);
+        binanceLiveUsdt[sym] = lastUsdt;
+
+        const conv = asset.currency === "₩"
+          ? getEffectiveCryptoMultiplier(asset.ticker, sym, lastUsdt)
+          : { mult: 1, isUpbitSynced: false, kimpPct: 0 };
+        const mult = conv.mult;
+
+        const approxLast = lastUsdt * mult;
+        const decimals = asset.currency === "₩" ? (approxLast < 10 ? 2 : (approxLast < 100 ? 1 : 0)) : (approxLast < 10 ? 4 : 2);
         const fmtN = (v) => Number((v * mult).toFixed(decimals));
 
-        const labels = [], prices = [], candles = [], obv = [], rsi = [];
+        const labels = [], prices = [], candles = [], volumes = [], obv = [], rsi = [];
         let obvAcc = 0;
         raw.forEach((r, idx) => {
           const dt = new Date(r[0]);
@@ -1551,6 +1840,7 @@
           const o = fmtN(Number(r[1])), h = fmtN(Number(r[2])), l = fmtN(Number(r[3])), c = fmtN(Number(r[4])), v = Number(r[5]);
           prices.push(c);
           candles.push({ o, h, l, c });
+          volumes.push(v);
           if (idx > 0) obvAcc += (c > prices[idx - 1] ? v : c < prices[idx - 1] ? -v : 0);
           obv.push(Math.round(obvAcc));
         });
@@ -1562,7 +1852,8 @@
           const std = Math.sqrt(sl.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / sl.length);
           ma20.push(Number(mean.toFixed(decimals)));
           bbUp.push(Number((mean + 2 * std).toFixed(decimals)));
-          bbLow.push(Number((mean - 2 * std).toFixed(decimals)));
+          // 볼린저 하단이 절대 음수로 내려가지 않도록 0 하한선 적용
+          bbLow.push(Number(Math.max(0, mean - 2 * std).toFixed(decimals)));
 
           if (i < 14) rsi.push(50);
           else {
@@ -1575,7 +1866,7 @@
           }
         }
 
-        // 실제 40주 이동평균선 계산 (주봉 40개 평균)
+        // 실제 40주 이동평균선 계산 (바이낸스 주봉 40개 평균 × 업비트 환산)
         let ma40wSeries = prices.map(() => null);
         if (wResp && wResp.ok) {
           const wRaw = await wResp.json();
@@ -1593,17 +1884,156 @@
           }
         }
 
-        // 실데이터 기준으로 리스크 라인 동기화 (DOGE 가격 불일치 방지)
         const lastC = prices[prices.length - 1];
         asset.current_price = lastC;
-        const recentHigh = Math.max(...candles.slice(-40).map(x => x.h));
-        const lastBB = bbLow[bbLow.length - 1];
-        asset.risk_plan.entry_1 = lastBB < lastC ? lastBB : Number((lastC * 0.94).toFixed(decimals));
-        asset.risk_plan.entry_2 = Number((asset.risk_plan.entry_1 * 0.85).toFixed(decimals));
-        asset.risk_plan.stop_loss = Number((asset.risk_plan.entry_2 * 0.92).toFixed(decimals));
-        asset.risk_plan.target_1 = Math.max(recentHigh, Number((lastC * 1.15).toFixed(decimals)));
 
-        const data = { labels, prices, candles, ma20, ma40w: ma40wSeries, bbUp, bbLow, obv, rsi, isReal: true };
+        const data = {
+          labels, prices, candles, volumes, ma20, ma40w: ma40wSeries, bbUp, bbLow, obv, rsi,
+          isReal: true, isUpbitSynced: conv.isUpbitSynced, kimpPct: conv.kimpPct
+        };
+        liveKlineCache[cacheKey] = { ts: Date.now(), data };
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 1-B) 국장(KRX: 미래에셋·토스 동일 기준) & 해외(NASDAQ/NYSE: 토스 원화 병기) 실전 캔들 로더
+    // =========================================================================
+    async function fetchYahooChartRaw(symbol, interval, range) {
+      const base = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}&includePrePost=false`;
+      const urls = [
+        `https://corsproxy.io/?${encodeURIComponent(base)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(base)}`
+      ];
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u, { cache: "no-store" });
+          if (!resp.ok) continue;
+          const j = await resp.json();
+          const res = j && j.chart && j.chart.result && j.chart.result[0];
+          if (res && res.timestamp && res.timestamp.length > 5) return res;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function fetchRealStockSeries(asset, tf) {
+      const cacheKey = `STK_${asset.ticker}_${tf}`;
+      if (liveKlineCache[cacheKey] && (Date.now() - liveKlineCache[cacheKey].ts < 60000)) {
+        return liveKlineCache[cacheKey].data;
+      }
+      const tfMap = {
+        "15m": { interval: "15m", range: "1mo" },
+        "30m": { interval: "30m", range: "1mo" },
+        "1h":  { interval: "60m", range: "3mo" },
+        "4h":  { interval: "60m", range: "6mo" },
+        "1d":  { interval: "1d",  range: "2y"  },
+        "1w":  { interval: "1wk", range: "5y"  },
+        "1M":  { interval: "1mo", range: "10y" }
+      };
+      const cfg = tfMap[tf] || tfMap["1d"];
+      try {
+        const [mainRes, wkRes] = await Promise.all([
+          fetchYahooChartRaw(asset.ticker, cfg.interval, cfg.range),
+          fetchYahooChartRaw(asset.ticker, "1wk", "2y")
+        ]);
+        if (!mainRes) return null;
+
+        const ts = mainRes.timestamp || [];
+        const q = mainRes.indicators && mainRes.indicators.quote && mainRes.indicators.quote[0];
+        if (!q || !q.close) return null;
+
+        const isKrw = asset.currency === "₩";
+        const decimals = isKrw ? 0 : 2;
+        const rN = (v) => Number(Number(v).toFixed(decimals));
+
+        // 4시간봉은 60분봉 4개씩 합산해 생성
+        let rows = [];
+        for (let i = 0; i < ts.length; i++) {
+          const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i] || 0;
+          if (o == null || h == null || l == null || c == null || c <= 0) continue;
+          rows.push({ t: ts[i] * 1000, o: rN(o), h: rN(h), l: rN(l), c: rN(c), v: Number(v) });
+        }
+        if (tf === "4h" && rows.length >= 8) {
+          const agg = [];
+          for (let i = 0; i < rows.length; i += 4) {
+            const grp = rows.slice(i, i + 4);
+            agg.push({
+              t: grp[0].t,
+              o: grp[0].o,
+              h: Math.max(...grp.map(x => x.h)),
+              l: Math.min(...grp.map(x => x.l)),
+              c: grp[grp.length - 1].c,
+              v: grp.reduce((s, x) => s + x.v, 0)
+            });
+          }
+          rows = agg;
+        }
+        if (rows.length < 10) return null;
+        if (rows.length > 260) rows = rows.slice(-260);
+
+        const labels = [], prices = [], candles = [], volumes = [], obv = [], rsi = [];
+        let obvAcc = 0;
+        rows.forEach((r, idx) => {
+          const dt = new Date(r.t);
+          const lbl = (tf === "15m" || tf === "30m" || tf === "1h" || tf === "4h")
+            ? `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`
+            : `${dt.getFullYear().toString().slice(2)}/${dt.getMonth() + 1}/${dt.getDate()}`;
+          labels.push(lbl);
+          prices.push(r.c);
+          candles.push({ o: r.o, h: r.h, l: r.l, c: r.c });
+          volumes.push(r.v);
+          if (idx > 0) obvAcc += (r.c > prices[idx - 1] ? r.v : r.c < prices[idx - 1] ? -r.v : 0);
+          obv.push(Math.round(obvAcc));
+        });
+
+        const ma20 = [], bbUp = [], bbLow = [];
+        for (let i = 0; i < prices.length; i++) {
+          const sl = prices.slice(Math.max(0, i - 19), i + 1);
+          const mean = sl.reduce((a, b) => a + b, 0) / sl.length;
+          const std = Math.sqrt(sl.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / sl.length);
+          ma20.push(rN(mean));
+          bbUp.push(rN(mean + 2 * std));
+          bbLow.push(rN(Math.max(0, mean - 2 * std)));
+          if (i < 14) rsi.push(50);
+          else {
+            let g = 0, ls = 0;
+            for (let j = i - 13; j <= i; j++) {
+              const d = prices[j] - prices[j - 1];
+              if (d > 0) g += d; else ls -= d;
+            }
+            rsi.push(Number((100 - 100 / (1 + (ls === 0 ? 100 : g / ls))).toFixed(1)));
+          }
+        }
+
+        // 실제 40주 이동평균선 계산
+        let ma40wSeries = prices.map(() => null);
+        if (wkRes && wkRes.indicators && wkRes.indicators.quote && wkRes.indicators.quote[0]) {
+          const wCloses = (wkRes.indicators.quote[0].close || []).filter(x => x != null && x > 0).map(rN);
+          if (tf === "1w") {
+            ma40wSeries = prices.map((_, idx) => {
+              const sl = prices.slice(Math.max(0, idx - 39), idx + 1);
+              return rN(sl.reduce((a, b) => a + b, 0) / sl.length);
+            });
+          } else if (wCloses.length >= 10) {
+            const sl40 = wCloses.slice(-40);
+            const val40w = rN(sl40.reduce((a, b) => a + b, 0) / sl40.length);
+            ma40wSeries = prices.map(() => val40w);
+          }
+        }
+
+        asset.current_price = prices[prices.length - 1];
+        const prevClose = mainRes.meta && mainRes.meta.chartPreviousClose;
+        if (prevClose && prevClose > 0) {
+          asset.change_pct = Number((((asset.current_price / prevClose) - 1) * 100).toFixed(2));
+        }
+
+        const data = {
+          labels, prices, candles, volumes, ma20, ma40w: ma40wSeries, bbUp, bbLow, obv, rsi,
+          isReal: true, isStockReal: true
+        };
         liveKlineCache[cacheKey] = { ts: Date.now(), data };
         return data;
       } catch (_) {
@@ -1615,19 +2045,32 @@
       let fullS = null;
       if (a.asset_type === "crypto") {
         fullS = await fetchRealCryptoSeries(a, activeTimeframe);
+      } else {
+        fullS = await fetchRealStockSeries(a, activeTimeframe);
       }
       if (!fullS) {
         fullS = generateSeries(a);
-        // 주식 데모/스캔 시 40주선(장기선 근사) 생성
+        fullS.volumes = fullS.candles.map(c => Math.max(10, Math.abs(c.c - c.o) * 100 + 50));
         fullS.ma40w = fullS.prices.map((_, idx) => {
           const base40 = a.trend_regime.long_ma_value * (0.985 + (idx / fullS.prices.length) * 0.015);
           return Number(base40.toFixed(a.currency === "₩" ? 0 : 2));
         });
       }
 
-      // 확대/축소 & 과거/최신 슬라이싱
+      // 실전 프로 차트 분석 엔진 실행 (현재 타임프레임 실제 캔들 기반 1·2·3차 매수/손절/1·2·3차 익절)
+      const pro = computeProTradeLevels(fullS.candles, fullS.volumes, fullS.ma20, fullS.ma40w, activeTimeframe, a.currency);
+      a.pro_levels = pro;
+      a.risk_plan.entry_1 = pro.buy1.price;
+      a.risk_plan.entry_2 = pro.buy2.price;
+      a.risk_plan.stop_loss = pro.stop.price;
+      a.risk_plan.target_1 = pro.tp1.price;
+      a.risk_plan.rr_entry1 = pro.rr1;
+      a.risk_plan.rr_now = pro.rrNow;
+
+      // 확대/축소 & 과거/최신 슬라이싱 (월봉은 최근 30봉 기본 표시해 캔들이 납작해지지 않도록)
       const totalLen = fullS.prices.length;
-      const visible = Math.max(20, Math.min(chartZoomCount, totalLen));
+      const effZoom = (activeTimeframe === "1M" && chartZoomCount === 70) ? Math.min(30, totalLen) : chartZoomCount;
+      const visible = Math.max(16, Math.min(effZoom, totalLen));
       const maxOffset = Math.max(0, totalLen - visible);
       chartPanOffset = Math.max(0, Math.min(chartPanOffset, maxOffset));
       const end = totalLen - chartPanOffset;
@@ -1647,18 +2090,67 @@
 
       const tfLabels = { "15m": "15분봉", "30m": "30분봉", "1h": "1시간봉", "4h": "4시간봉", "1d": "일봉", "1w": "주봉", "1M": "월봉" };
       const last40w = s.ma40w[s.ma40w.length - 1];
-      document.getElementById("chartSubtitle").textContent = `${a.name} (${a.ticker}) · ${tfLabels[activeTimeframe] || activeTimeframe} · 40주선 ${fmtPrice(last40w, a.currency)}${fullS.isReal ? " · 실제 캔들" : ""}`;
+      document.getElementById("chartSubtitle").textContent = `${a.name} (${a.ticker}) · ${tfLabels[activeTimeframe] || activeTimeframe} · 40주선 ${fmtPrice(last40w, a.currency)}`;
 
-      // 차트 하단 목표/진입/손절 금액 업데이트
-      document.getElementById("chartTargetVal").textContent = fmtPrice(a.risk_plan.target_1, a.currency);
-      document.getElementById("chartEntryVal").textContent = fmtPrice(a.risk_plan.entry_1, a.currency);
-      document.getElementById("chartStopVal").textContent = fmtPrice(a.risk_plan.stop_loss, a.currency);
+      const srcBadge = document.getElementById("priceSourceBadge");
+      if (srcBadge) {
+        if (a.asset_type === "crypto") {
+          srcBadge.textContent = fullS.isUpbitSynced
+            ? `바이낸스 차트 × 업비트 시세 (김프 ${fullS.kimpPct >= 0 ? "+" : ""}${fullS.kimpPct.toFixed(1)}%)`
+            : "바이낸스 차트 × 환율 환산";
+        } else if (a.currency === "₩") {
+          srcBadge.textContent = fullS.isStockReal
+            ? "KRX 공식 차트 (미래에셋·토스 동일 기준)"
+            : "국장 정량 차트 (실시간 연결 대기)";
+        } else {
+          srcBadge.textContent = fullS.isStockReal
+            ? "NASDAQ·NYSE 공식 차트 (토스 원화 병기)"
+            : "미국장 정량 차트 (원화 병기)";
+        }
+      }
+
+      // 차트 하단 7단계 프로 매수·손절·익절 카드 업데이트 (미국 주식은 토스 스타일 원화 병기!)
+      const setCard = (prefix, obj) => {
+        const vEl = document.getElementById(`${prefix}Val`);
+        const pEl = document.getElementById(`${prefix}Pct`);
+        const rEl = document.getElementById(`${prefix}Reason`);
+        if (vEl) {
+          if (a.currency === "$") {
+            const krwEq = Math.round(obj.price * usdKrwRate).toLocaleString("ko-KR");
+            vEl.innerHTML = `${fmtPrice(obj.price, "$")} <span class="block text-[10px] font-semibold text-slate-400">약 ₩${krwEq}</span>`;
+          } else {
+            vEl.textContent = fmtPrice(obj.price, a.currency);
+          }
+        }
+        if (pEl) pEl.textContent = obj.pct;
+        if (rEl) rEl.textContent = obj.reason;
+      };
+      setCard("proBuy1", pro.buy1);
+      setCard("proBuy2", pro.buy2);
+      setCard("proBuy3", pro.buy3);
+      setCard("proStop", pro.stop);
+      setCard("proTp1",  pro.tp1);
+      setCard("proTp2",  pro.tp2);
+      setCard("proTp3",  pro.tp3);
 
       // 최신 캔들 OHLC 기본 표시
       const lastCd = s.candles[s.candles.length - 1];
       if (lastCd) {
         document.getElementById("ohlcStrip").textContent = `${s.labels[s.labels.length - 1]} | 시 ${fmtPrice(lastCd.o, a.currency)} · 고 ${fmtPrice(lastCd.h, a.currency)} · 저 ${fmtPrice(lastCd.l, a.currency)} · 종 ${fmtPrice(lastCd.c, a.currency)}`;
       }
+
+      // 보이는 캔들 기준으로 Y축 상·하한 안전 계산 (음수·거품 찌그러짐 완전 방지)
+      const visLows = s.candles.map(c => c.l).filter(v => v > 0);
+      const visHighs = s.candles.map(c => c.h).filter(v => v > 0);
+      let yMin = Math.min(...visLows);
+      let yMax = Math.max(...visHighs);
+      if (showLevels) {
+        yMin = Math.min(yMin, pro.stop.price);
+        yMax = Math.max(yMax, pro.tp2.price);
+      }
+      const pad = Math.max((yMax - yMin) * 0.08, yMin * 0.02);
+      yMin = Math.max(0, yMin - pad);
+      yMax = yMax + pad;
 
       const candlestickAndNeonPlugin = {
         id: "candlestickAndNeonPlugin",
@@ -1724,9 +2216,13 @@
       }
       if (showLevels) {
         datasets.push(
-          { label: "목표선", data: s.prices.map(() => a.risk_plan.target_1), borderColor: "#fbbf24", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 },
-          { label: "진입선", data: s.prices.map(() => a.risk_plan.entry_1), borderColor: "#34d399", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 },
-          { label: "손절선", data: s.prices.map(() => a.risk_plan.stop_loss), borderColor: "#fb7185", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0 }
+          { label: "3차 익절", data: s.prices.map(() => pro.tp3.price), borderColor: "rgba(251,146,60,0.55)", borderDash: [2, 4], borderWidth: 1, pointRadius: 0 },
+          { label: "2차 익절", data: s.prices.map(() => pro.tp2.price), borderColor: "rgba(251,191,36,0.75)", borderDash: [4, 4], borderWidth: 1.1, pointRadius: 0 },
+          { label: "1차 익절", data: s.prices.map(() => pro.tp1.price), borderColor: "#fbbf24", borderDash: [5, 3], borderWidth: 1.4, pointRadius: 0 },
+          { label: "1차 매수", data: s.prices.map(() => pro.buy1.price), borderColor: "#34d399", borderDash: [5, 3], borderWidth: 1.4, pointRadius: 0 },
+          { label: "2차 매수", data: s.prices.map(() => pro.buy2.price), borderColor: "rgba(52,211,153,0.7)", borderDash: [4, 4], borderWidth: 1.1, pointRadius: 0 },
+          { label: "3차 매수", data: s.prices.map(() => pro.buy3.price), borderColor: "rgba(45,212,191,0.55)", borderDash: [2, 4], borderWidth: 1, pointRadius: 0 },
+          { label: "최종 손절", data: s.prices.map(() => pro.stop.price), borderColor: "#fb7185", borderDash: [4, 3], borderWidth: 1.5, pointRadius: 0 }
         );
       }
 
@@ -1751,12 +2247,14 @@
           },
           plugins: {
             legend: { display: false },
-            tooltip: { enabled: false } // 모바일에서 화면을 가리는 검은 네모칸 툴팁 완전 제거!
+            tooltip: { enabled: false }
           },
           scales: {
             x: { ticks: { color: "#64748b", maxTicksLimit: 6, font: { size: 10 } }, grid: { color: "rgba(51,65,85,0.22)" } },
             y: {
-              position: "right", // 확대·스크롤 시에도 오른쪽에서 가격 확인
+              position: "right",
+              min: yMin,
+              max: yMax,
               ticks: { color: "#cbd5e1", font: { size: 10 } },
               grid: { color: "rgba(51,65,85,0.22)" }
             }
@@ -2500,9 +2998,13 @@
             list.forEach(item => {
               const usdPrice = Number(item.lastPrice);
               const chg = Number(item.priceChangePercent);
+              binanceLiveUsdt[item.symbol] = usdPrice;
               (pairToTickers[item.symbol] || []).forEach(tk => {
                 const isKrw = tk.startsWith("KRW-");
-                const finalPrice = isKrw ? Math.round(usdPrice * usdKrwRate) : Number(usdPrice.toFixed(usdPrice < 10 ? 4 : 2));
+                const upbitP = isKrw ? upbitLivePrices[tk] : null;
+                const finalPrice = upbitP && upbitP > 0
+                  ? upbitP
+                  : (isKrw ? Math.round(usdPrice * usdKrwRate) : Number(usdPrice.toFixed(usdPrice < 10 ? 4 : 2)));
                 if (applyLivePriceToAsset(tk, finalPrice, chg)) anyLive = true;
               });
             });
@@ -2572,7 +3074,7 @@
 
     // 초기 렌더링 + 실시간 시세 시작
     renderAll();
-    fetchUsdKrwRate().then(() => { loadTop200CryptoCatalog(); startLiveLoop(); });
+    fetchUsdKrwRate().then(() => { loadTop200CryptoCatalog(); ensureUpbitWebSocket(); startLiveLoop(); });
 
     (async function autoLoadLiveFeed() {
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
