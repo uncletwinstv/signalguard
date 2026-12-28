@@ -1,12 +1,12 @@
 {
-  "scan_time": "2026-12-27 13:19 UTC",
+  "scan_time": "2026-12-28 00:00 UTC",
   "universe_counts": {
     "SP100": 100,
     "KOSPI": 100,
     "KOSDAQ": 100,
     "UPBIT": 100
   },
-  "analyzed_count": 363,
+  "analyzed_count": 360,
   "top_buy_recommendations": [
     {
       "ticker": "204270.KQ",
@@ -16,12 +16,12 @@
       "current_price": 24250.0,
       "verdict_score": 77,
       "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +211.5%, 거래량비 1.51x)",
+      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +212.4%, 거래량비 1.51x)",
       "sell_reasons": [],
       "overbought_score": "2/4",
       "macro_filter": {
         "vix": 14.82,
-        "dxy": 106.06,
+        "dxy": 106.14,
         "us10y": 5.03,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -42,7 +42,7 @@
         "score": "3/4",
         "count": 3,
         "obv_divergence": true,
-        "obv_60d_change_pct": 211.5,
+        "obv_60d_change_pct": 212.4,
         "bb_squeeze": false,
         "bb_width_percentile": 95.8,
         "volume_asymmetry_ratio": 1.51,
@@ -59,67 +59,7 @@
         "max_position_pct": 15
       },
       "recent_news_summary": [],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 제이앤티씨 (204270.KQ)\n현재가: 24250.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 211.5%, 거래량비 1.51x)\n1차 진입: 13068.4 | 손절: 9535.66 | 목표: 27800.0 (손익비 1:4.17)"
-    },
-    {
-      "ticker": "KRW-BEAM",
-      "name": "빔",
-      "market": "UPBIT",
-      "asset_type": "crypto",
-      "current_price": 4.67,
-      "verdict_score": 77,
-      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "200일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +110.9%, 거래량비 1.77x)",
-      "sell_reasons": [],
-      "overbought_score": "0/4",
-      "macro_filter": {
-        "vix": 14.82,
-        "dxy": 106.06,
-        "us10y": 5.03,
-        "funding_rate_annual": null,
-        "exit_warnings": 2,
-        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
-        "cash_target_pct": 50
-      },
-      "trend_regime": {
-        "above_long_ma": true,
-        "long_ma_name": "200일선",
-        "long_ma_value": 3.28,
-        "weekly_20ma_slope": "+11.26%",
-        "regime": "상승 추세",
-        "rsi_14": 44.3,
-        "bb_pct_b": 39.4,
-        "panic_score": "0/4"
-      },
-      "accumulation_evidence": {
-        "score": "3/4",
-        "count": 3,
-        "obv_divergence": true,
-        "obv_60d_change_pct": 110.9,
-        "bb_squeeze": true,
-        "bb_width_percentile": 0.8,
-        "volume_asymmetry_ratio": 1.77,
-        "higher_low_and_ma_converge": false
-      },
-      "risk_plan": {
-        "entry_1": 4.47,
-        "entry_2": 3.67,
-        "stop_loss": 2.87,
-        "target_1": 8.49,
-        "rr_ratio_at_entry1": 2.51,
-        "rr_ratio_now": 2.12,
-        "atr_14": 0.32,
-        "max_position_pct": 8
-      },
-      "recent_news_summary": [
-        "빔(BEAM), 코인원 원화마켓 상장… 기념 에어드랍 이벤트 진행 - 블록체인투데이 (Thu, 11 Jan 2024)",
-        "업비트 비트코인 제치고 빔(BEAM) 거래대금 1위…하락 종목 199개 - 코인리더스 (Sat, 31 Oct 2026)",
-        "Beam 가격, 차트, 시가총액 | 코인마켓캡 - CoinMarketCap (Fri, 27 Oct 2023)",
-        "빔(BEAM) 원화마켓 신규 거래지원 안내 - 코인원(Coinone) (Thu, 11 Jan 2024)",
-        "[아침코인] 11월 3일 HAEDAL(해달프로토콜) 2…-증권플러스 - 증권플러스 (Wed, 09 Dec 2026)",
-        "빔(BEAM), 31일 업비트 상장 - IT타임스 (Fri, 31 May 2024)"
-      ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 빔 (KRW-BEAM)\n현재가: 4.67 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 110.9%, 거래량비 1.77x)\n1차 진입: 4.47 | 손절: 2.87 | 목표: 8.49 (손익비 1:2.51)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 제이앤티씨 (204270.KQ)\n현재가: 24250.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 212.4%, 거래량비 1.51x)\n1차 진입: 13068.4 | 손절: 9535.66 | 목표: 27800.0 (손익비 1:4.17)"
     },
     {
       "ticker": "000250.KQ",
@@ -129,12 +69,12 @@
       "current_price": 186700.0,
       "verdict_score": 77,
       "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +0.7%, 거래량비 1.05x)",
+      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +0.8%, 거래량비 1.05x)",
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
         "vix": 14.82,
-        "dxy": 106.06,
+        "dxy": 106.14,
         "us10y": 5.03,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -155,7 +95,7 @@
         "score": "3/4",
         "count": 3,
         "obv_divergence": true,
-        "obv_60d_change_pct": 0.7,
+        "obv_60d_change_pct": 0.8,
         "bb_squeeze": true,
         "bb_width_percentile": 3.3,
         "volume_asymmetry_ratio": 1.05,
@@ -174,7 +114,7 @@
       "recent_news_summary": [
         "적정가치 분석으로 제약주 47% 급락 피한 투자자들 - Investing.com 한국어 (Tue, 10 Nov 2026)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 삼천당제약 (000250.KQ)\n현재가: 186700.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 0.7%, 거래량비 1.05x)\n1차 진입: 181002.8 | 손절: 145663.23 | 목표: 257000.0 (손익비 1:2.15)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 삼천당제약 (000250.KQ)\n현재가: 186700.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 0.8%, 거래량비 1.05x)\n1차 진입: 181002.8 | 손절: 145663.23 | 목표: 257000.0 (손익비 1:2.15)"
     },
     {
       "ticker": "ACN",
@@ -189,7 +129,7 @@
       "overbought_score": "0/4",
       "macro_filter": {
         "vix": 14.82,
-        "dxy": 106.06,
+        "dxy": 106.14,
         "us10y": 5.03,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -249,7 +189,7 @@
       "overbought_score": "0/4",
       "macro_filter": {
         "vix": 14.82,
-        "dxy": 106.06,
+        "dxy": 106.14,
         "us10y": 5.03,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -287,12 +227,12 @@
         "max_position_pct": 15
       },
       "recent_news_summary": [
-        "Constanza Lin-MIranda - EA (Thu, 17 Dec 2026)",
         "넷플릭스 영화 부문 수장 댄 린(Dan Lin), 대규모 임원진 구조조정 속 해고 - Hypebeast.KR (Tue, 20 Oct 2026)",
-        "[ET포토] Lin Linn, 'Make Up Artist Award Asian Cultural Exchange상 수상' - 전자신문 (Sun, 22 Nov 2026)",
-        "[KHARN칸] [인터뷰] Sophia Lin 핀더 General Manager - 냉난방공조 신재생 녹색건축 전문저널 (Mon, 05 Oct 2026)",
         "엘모스, 차세대 유니버설 스마트 LIN 모터 컨트롤러 E523.62 - https://www.autoelectronics.co.kr/ (Fri, 28 Aug 2026)",
-        "‘World’s strongest’ An Se-young unveils her dream···“Beyond Lin Dan” she sets her sights on a new realm in badminton - 경향신문 (Wed, 30 Sep 2026)"
+        "[KHARN칸] [인터뷰] Sophia Lin 핀더 General Manager - 냉난방공조 신재생 녹색건축 전문저널 (Mon, 05 Oct 2026)",
+        "[ET포토] Lin Linn, 'Make Up Artist Award Asian Cultural Exchange상 수상' - 전자신문 (Sun, 22 Nov 2026)",
+        "Constanza Lin-MIranda - EA (Thu, 17 Dec 2026)",
+        "대륙아주·린 “새 이름 만들어 주세요” - 법률신문 (Tue, 01 Sep 2026)"
       ],
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: LIN (LIN)\n현재가: 508.25 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 70.6%, 거래량비 1.04x)\n1차 진입: 481.93 | 손절: 421.47 | 목표: 554.22 (손익비 1:1.2)"
     },
@@ -309,7 +249,7 @@
       "overbought_score": "0/4",
       "macro_filter": {
         "vix": 14.82,
-        "dxy": 106.06,
+        "dxy": 106.14,
         "us10y": 5.03,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -355,6 +295,66 @@
         "日 페스티벌 ‘입장 제한’ 이끈 NEE…누적 스트리밍 1억 3천만, 첫 해외 단독공연 서울서 개최! - 뉴스인 (Mon, 14 Sep 2026)"
       ],
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: NEE (NEE)\n현재가: 83.95 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 177.1%, 거래량비 0.84x)\n1차 진입: 78.35 | 손절: 68.28 | 목표: 90.1 (손익비 1:1.17)"
+    },
+    {
+      "ticker": "MDLZ",
+      "name": "MDLZ",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 63.89,
+      "verdict_score": 70,
+      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 33.6), 손익비 1:1.15",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 14.82,
+        "dxy": 106.14,
+        "us10y": 5.03,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 63.2,
+        "weekly_20ma_slope": "+0.62%",
+        "regime": "상승 추세",
+        "rsi_14": 33.6,
+        "bb_pct_b": 36.5,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "2/4",
+        "count": 2,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 31.3,
+        "bb_squeeze": false,
+        "bb_width_percentile": 86.7,
+        "volume_asymmetry_ratio": 0.9,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 61.14,
+        "entry_2": 55.03,
+        "stop_loss": 53.14,
+        "target_1": 70.31,
+        "rr_ratio_at_entry1": 1.15,
+        "rr_ratio_now": 0.6,
+        "atr_14": 1.26,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 이익전망 - 초이스스탁US (Mon, 21 Dec 2026)",
+        "몬델리즈인터내셔널(MDLZ.N) 3분기 실적 예상치 상회..코코아 수급 여건 우호적 By 알파경제 alphabiz - Investing.com 한국어 (Wed, 23 Dec 2026)",
+        "몬델리즈 인터내셔널 MDLZ 주가와 핵심 뉴스 | 리틀빗 - 데일리바이트 (Fri, 21 Aug 2026)",
+        "배당주 찾는다면 지금 볼 미국 필수소비재 가치주 3선 - Simply Wall St (Sat, 26 Sep 2026)",
+        "몬델레즈 인터내셔널(MDLZ), 긍정적인 판매량 성장 흐름 유지 전망 - 인포스탁데일리 (Fri, 22 Dec 2023)",
+        "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 개요 - 초이스스탁US (Fri, 30 Apr 2021)"
+      ],
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: MDLZ (MDLZ)\n현재가: 63.89 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 31.3%, 거래량비 0.9x)\n1차 진입: 61.14 | 손절: 53.14 | 목표: 70.31 (손익비 1:1.15)"
     }
   ],
   "portfolio_sell_alerts": [
@@ -387,11 +387,11 @@
       "name": "이더리움",
       "market": "UPBIT",
       "avg_price": 4200000.0,
-      "current_price": 2149000.0,
-      "pnl_pct": -48.83,
+      "current_price": 2126000.0,
+      "pnl_pct": -49.38,
       "sell_reasons": [
-        "200일선 하회 및 주봉 추세 하락(-3.32%) → 비중 축소",
-        "손실 -48.8% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
+        "200일선 하회 및 주봉 추세 하락(-2.85%) → 비중 축소",
+        "손실 -49.4% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
       ],
       "action": "분할 익절 / 비중 축소"
     }
