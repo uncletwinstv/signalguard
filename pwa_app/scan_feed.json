@@ -1,12 +1,12 @@
 {
-  "scan_time": "2026-12-29 13:30 UTC",
+  "scan_time": "2026-12-30 00:03 UTC",
   "universe_counts": {
     "SP100": 100,
     "KOSPI": 100,
     "KOSDAQ": 100,
     "UPBIT": 100
   },
-  "analyzed_count": 351,
+  "analyzed_count": 346,
   "top_buy_recommendations": [
     {
       "ticker": "000500.KS",
@@ -20,9 +20,9 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 15.8,
-        "dxy": 106.49,
-        "us10y": 5.04,
+        "vix": 15.55,
+        "dxy": 106.77,
+        "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -42,10 +42,10 @@
         "score": "2/4",
         "count": 2,
         "obv_divergence": false,
-        "obv_60d_change_pct": 5.6,
+        "obv_60d_change_pct": 5.5,
         "bb_squeeze": true,
         "bb_width_percentile": 0.8,
-        "volume_asymmetry_ratio": 1.19,
+        "volume_asymmetry_ratio": 1.17,
         "higher_low_and_ma_converge": true
       },
       "risk_plan": {
@@ -61,7 +61,67 @@
       "recent_news_summary": [
         "적정가치 모델이 가온전선(GAON CABLE) 주가 48% 급락을 어떻게 예측했나 - Investing.com 한국어 (Thu, 23 Jul 2026)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 가온전선 (000500.KS)\n현재가: 233500.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 5.6%, 거래량비 1.19x)\n1차 진입: 212058.46 | 손절: 173093.67 | 목표: 359500.0 (손익비 1:3.78)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 가온전선 (000500.KS)\n현재가: 233500.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 5.5%, 거래량비 1.17x)\n1차 진입: 212058.46 | 손절: 173093.67 | 목표: 359500.0 (손익비 1:3.78)"
+    },
+    {
+      "ticker": "KO",
+      "name": "KO",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 94.7,
+      "verdict_score": 79,
+      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
+      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +18.1%, 거래량비 1.0x)",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 15.55,
+        "dxy": 106.77,
+        "us10y": 5.06,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 91.24,
+        "weekly_20ma_slope": "+1.26%",
+        "regime": "상승 추세",
+        "rsi_14": 34.7,
+        "bb_pct_b": 56.8,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "3/4",
+        "count": 3,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 18.1,
+        "bb_squeeze": true,
+        "bb_width_percentile": 13.3,
+        "volume_asymmetry_ratio": 1.0,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 91.91,
+        "entry_2": 82.72,
+        "stop_loss": 80.71,
+        "target_1": 105.7,
+        "rr_ratio_at_entry1": 1.23,
+        "rr_ratio_now": 0.79,
+        "atr_14": 1.34,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "Skydive를 만나보세요 - OpenAI (Mon, 14 Dec 2026)",
+        "2경기 연속 KO패…유튜버 ‘가짜 복서’의 처참한 몰락 - 이데일리 (Sat, 26 Dec 2026)",
+        "디플러스 기아 관련 LCK 공식 입장 - LoL Esports (Tue, 22 Dec 2026)",
+        "'유튜버 복서' 제이크 폴, 1년 만에 복귀전서 KO패 - 뉴스1 (Thu, 24 Dec 2026)",
+        "\"대화는 자유롭게, 진도는 알아서\"…한국어 가르치는 AI - DongA Science (Wed, 28 Oct 2026)",
+        "Meta Adventurer AI 안경 - 직사각형 프레임, 4가지 색상 - www.meta.com (Tue, 23 Jun 2026)"
+      ],
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: KO (KO)\n현재가: 94.7 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 18.1%, 거래량비 1.0x)\n1차 진입: 91.91 | 손절: 80.71 | 목표: 105.7 (손익비 1:1.23)"
     },
     {
       "ticker": "010060.KS",
@@ -71,15 +131,15 @@
       "current_price": 234000.0,
       "verdict_score": 77,
       "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +10.7%, 거래량비 1.8x)",
+      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +10.5%, 거래량비 1.79x)",
       "sell_reasons": [
         "단기 과열 3/4 (RSI 74.3, %B 133.1) → 분할 익절 권장"
       ],
       "overbought_score": "3/4",
       "macro_filter": {
-        "vix": 15.8,
-        "dxy": 106.49,
-        "us10y": 5.04,
+        "vix": 15.55,
+        "dxy": 106.77,
+        "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -99,10 +159,10 @@
         "score": "3/4",
         "count": 3,
         "obv_divergence": true,
-        "obv_60d_change_pct": 10.7,
+        "obv_60d_change_pct": 10.5,
         "bb_squeeze": false,
         "bb_width_percentile": 15.8,
-        "volume_asymmetry_ratio": 1.8,
+        "volume_asymmetry_ratio": 1.79,
         "higher_low_and_ma_converge": true
       },
       "risk_plan": {
@@ -116,7 +176,7 @@
         "max_position_pct": 15
       },
       "recent_news_summary": [],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: OCI홀딩스 (010060.KS)\n현재가: 234000.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 10.7%, 거래량비 1.8x)\n1차 진입: 163798.78 | 손절: 127179.61 | 목표: 248500.0 (손익비 1:2.31)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: OCI홀딩스 (010060.KS)\n현재가: 234000.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 10.5%, 거래량비 1.79x)\n1차 진입: 163798.78 | 손절: 127179.61 | 목표: 248500.0 (손익비 1:2.31)"
     },
     {
       "ticker": "003380.KQ",
@@ -130,9 +190,9 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 15.8,
-        "dxy": 106.49,
-        "us10y": 5.04,
+        "vix": 15.55,
+        "dxy": 106.77,
+        "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -152,7 +212,7 @@
         "score": "2/4",
         "count": 2,
         "obv_divergence": true,
-        "obv_60d_change_pct": 9.7,
+        "obv_60d_change_pct": 10.2,
         "bb_squeeze": false,
         "bb_width_percentile": 75.8,
         "volume_asymmetry_ratio": 1.72,
@@ -173,7 +233,7 @@
         "한국거래소, 파생상품 시장 제도개선 나선다… \"4월부터 시행\" By MoneyS - Investing.com 한국어 (Tue, 12 Mar 2024)",
         "'하따' 뛰어든 불개미 경악… 삼천리·다올증권 제외 6개 종목 '파란불' By MoneyS - Investing.com 한국어 (Wed, 03 May 2023)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 하림지주 (003380.KQ)\n현재가: 12060.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 9.7%, 거래량비 1.72x)\n1차 진입: 10749.52 | 손절: 8858.67 | 목표: 13830.0 (손익비 1:1.63)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 하림지주 (003380.KQ)\n현재가: 12060.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 10.2%, 거래량비 1.72x)\n1차 진입: 10749.52 | 손절: 8858.67 | 목표: 13830.0 (손익비 1:1.63)"
     },
     {
       "ticker": "032640.KS",
@@ -187,9 +247,9 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 15.8,
-        "dxy": 106.49,
-        "us10y": 5.04,
+        "vix": 15.55,
+        "dxy": 106.77,
+        "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -209,10 +269,10 @@
         "score": "2/4",
         "count": 2,
         "obv_divergence": true,
-        "obv_60d_change_pct": 99.4,
+        "obv_60d_change_pct": 119.6,
         "bb_squeeze": false,
         "bb_width_percentile": 59.2,
-        "volume_asymmetry_ratio": 0.66,
+        "volume_asymmetry_ratio": 0.65,
         "higher_low_and_ma_converge": true
       },
       "risk_plan": {
@@ -229,23 +289,23 @@
         "LG유플러스, InvestingPro 적정가치 분석 이후 59% 상승 By Investing.com - Investing.com 한국어 (Wed, 18 Nov 2026)",
         "[테크스냅] SKT, '2026 한국의경영대상' 고객경험 부문 대상 수상 - 연합뉴스 (Tue, 08 Dec 2026)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: LG유플러스 (032640.KS)\n현재가: 15150.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 99.4%, 거래량비 0.66x)\n1차 진입: 14064.88 | 손절: 12000.53 | 목표: 16990.0 (손익비 1:1.42)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: LG유플러스 (032640.KS)\n현재가: 15150.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 119.6%, 거래량비 0.65x)\n1차 진입: 14064.88 | 손절: 12000.53 | 목표: 16990.0 (손익비 1:1.42)"
     },
     {
       "ticker": "MDLZ",
       "name": "MDLZ",
       "market": "SP100",
       "asset_type": "stock",
-      "current_price": 64.32,
+      "current_price": 64.4,
       "verdict_score": 70,
       "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
-      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 37.5), 손익비 1:1.15",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 33.3), 손익비 1:1.17",
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 15.8,
-        "dxy": 106.49,
-        "us10y": 5.04,
+        "vix": 15.55,
+        "dxy": 106.77,
+        "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -254,31 +314,31 @@
       "trend_regime": {
         "above_long_ma": true,
         "long_ma_name": "100일선",
-        "long_ma_value": 63.22,
-        "weekly_20ma_slope": "+0.35%",
+        "long_ma_value": 63.24,
+        "weekly_20ma_slope": "+0.36%",
         "regime": "상승 추세",
-        "rsi_14": 37.5,
-        "bb_pct_b": 44.1,
+        "rsi_14": 33.3,
+        "bb_pct_b": 46.9,
         "panic_score": "0/4"
       },
       "accumulation_evidence": {
         "score": "2/4",
         "count": 2,
         "obv_divergence": true,
-        "obv_60d_change_pct": 18.4,
+        "obv_60d_change_pct": 9.1,
         "bb_squeeze": false,
-        "bb_width_percentile": 72.5,
-        "volume_asymmetry_ratio": 0.91,
+        "bb_width_percentile": 67.5,
+        "volume_asymmetry_ratio": 0.87,
         "higher_low_and_ma_converge": true
       },
       "risk_plan": {
-        "entry_1": 61.21,
-        "entry_2": 55.09,
-        "stop_loss": 53.26,
-        "target_1": 70.39,
-        "rr_ratio_at_entry1": 1.15,
+        "entry_1": 61.24,
+        "entry_2": 55.12,
+        "stop_loss": 53.39,
+        "target_1": 70.43,
+        "rr_ratio_at_entry1": 1.17,
         "rr_ratio_now": 0.55,
-        "atr_14": 1.22,
+        "atr_14": 1.15,
         "max_position_pct": 15
       },
       "recent_news_summary": [
@@ -287,69 +347,9 @@
         "배당주 찾는다면 지금 볼 미국 필수소비재 가치주 3선 - Simply Wall St (Sat, 26 Sep 2026)",
         "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 개요 - 초이스스탁US (Fri, 30 Apr 2021)",
         "몬델레즈 인터내셔널(MDLZ), 긍정적인 판매량 성장 흐름 유지 전망 - 인포스탁데일리 (Fri, 22 Dec 2023)",
-        "몬델리즈인터내셔널(MDLZ), 2024년 4분기 및 연간 실적 발표 - 데이터투자 (Wed, 05 Feb 2025)"
+        "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 배당 - 초이스스탁US (Sat, 01 May 2021)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: MDLZ (MDLZ)\n현재가: 64.32 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 18.4%, 거래량비 0.91x)\n1차 진입: 61.21 | 손절: 53.26 | 목표: 70.39 (손익비 1:1.15)"
-    },
-    {
-      "ticker": "MDT",
-      "name": "MDT",
-      "market": "SP100",
-      "asset_type": "stock",
-      "current_price": 93.56,
-      "verdict_score": 67,
-      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +68.1%, 거래량비 1.18x)",
-      "sell_reasons": [],
-      "overbought_score": "0/4",
-      "macro_filter": {
-        "vix": 15.8,
-        "dxy": 106.49,
-        "us10y": 5.04,
-        "funding_rate_annual": null,
-        "exit_warnings": 2,
-        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
-        "cash_target_pct": 50
-      },
-      "trend_regime": {
-        "above_long_ma": true,
-        "long_ma_name": "100일선",
-        "long_ma_value": 92.65,
-        "weekly_20ma_slope": "+1.12%",
-        "regime": "상승 추세",
-        "rsi_14": 50.6,
-        "bb_pct_b": 67.1,
-        "panic_score": "0/4"
-      },
-      "accumulation_evidence": {
-        "score": "3/4",
-        "count": 3,
-        "obv_divergence": true,
-        "obv_60d_change_pct": 68.1,
-        "bb_squeeze": true,
-        "bb_width_percentile": 8.3,
-        "volume_asymmetry_ratio": 1.18,
-        "higher_low_and_ma_converge": true
-      },
-      "risk_plan": {
-        "entry_1": 90.34,
-        "entry_2": 81.31,
-        "stop_loss": 78.42,
-        "target_1": 105.38,
-        "rr_ratio_at_entry1": 1.26,
-        "rr_ratio_now": 0.78,
-        "atr_14": 1.93,
-        "max_position_pct": 15
-      },
-      "recent_news_summary": [
-        "메드트로닉 MDT(MEDTRONIC PLC) | 이익전망 - 초이스스탁US (Sun, 06 Dec 2026)",
-        "Medtronic PLC (Derivatives) (MDT) 가격, 차트, 시가총액 | 코인마켓캡 - CoinMarketCap (Wed, 21 Oct 2026)",
-        "충수 주위 용종: MDT 주도 분류(triage)로 수술보다 내시경 절제를 우선할 수 있다 - Vera Health (Sat, 29 Aug 2026)",
-        "Medtronic PLC (MDT) 주식 마감했습니다 하락 4.56%에 11월24일: 투자자가 알아야 할 정보 - TradingKey (Tue, 24 Nov 2026)",
-        "MDT, 센서즈 컨버지 2026에서 스마트폰 카메라 OIS용 초소형 TMR 선형 센서 TMR2531과 TMR2539 공개 - PR Newswire (Wed, 06 May 2026)",
-        "소방망, 민간망 활용 효율적이지만…차세대시스템 구축 서둘러야 - 연합뉴스 (Tue, 28 Nov 2023)"
-      ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: MDT (MDT)\n현재가: 93.56 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 68.1%, 거래량비 1.18x)\n1차 진입: 90.34 | 손절: 78.42 | 목표: 105.38 (손익비 1:1.26)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: MDLZ (MDLZ)\n현재가: 64.4 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 9.1%, 거래량비 0.87x)\n1차 진입: 61.24 | 손절: 53.39 | 목표: 70.43 (손익비 1:1.17)"
     }
   ],
   "portfolio_sell_alerts": [
@@ -358,10 +358,10 @@
       "name": "알파벳 Class A",
       "market": "SP100",
       "avg_price": 305.0,
-      "current_price": 290.16,
-      "pnl_pct": -4.87,
+      "current_price": 285.55,
+      "pnl_pct": -6.38,
       "sell_reasons": [
-        "100일선 하회 및 주봉 추세 하락(-2.95%) → 비중 축소"
+        "100일선 하회 및 주봉 추세 하락(-3.02%) → 비중 축소"
       ],
       "action": "분할 익절 / 비중 축소"
     },
@@ -382,11 +382,11 @@
       "name": "이더리움",
       "market": "UPBIT",
       "avg_price": 4200000.0,
-      "current_price": 2082000.0,
-      "pnl_pct": -50.43,
+      "current_price": 2075000.0,
+      "pnl_pct": -50.6,
       "sell_reasons": [
-        "200일선 하회 및 주봉 추세 하락(-2.93%) → 비중 축소",
-        "손실 -50.4% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
+        "200일선 하회 및 주봉 추세 하락(-2.94%) → 비중 축소",
+        "손실 -50.6% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
       ],
       "action": "분할 익절 / 비중 축소"
     }
