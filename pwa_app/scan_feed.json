@@ -1,12 +1,12 @@
 {
-  "scan_time": "2026-12-31 00:03 UTC",
+  "scan_time": "2026-12-31 13:27 UTC",
   "universe_counts": {
     "SP100": 100,
     "KOSPI": 100,
     "KOSDAQ": 100,
     "UPBIT": 100
   },
-  "analyzed_count": 362,
+  "analyzed_count": 363,
   "top_buy_recommendations": [
     {
       "ticker": "000500.KS",
@@ -20,8 +20,8 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 16.82,
-        "dxy": 106.98,
+        "vix": 18.03,
+        "dxy": 107.13,
         "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -71,12 +71,12 @@
       "current_price": 94.11,
       "verdict_score": 79,
       "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +22.5%, 거래량비 1.1x)",
+      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +22.4%, 거래량비 1.1x)",
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 16.82,
-        "dxy": 106.98,
+        "vix": 18.03,
+        "dxy": 107.13,
         "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -97,7 +97,7 @@
         "score": "3/4",
         "count": 3,
         "obv_divergence": true,
-        "obv_60d_change_pct": 22.5,
+        "obv_60d_change_pct": 22.4,
         "bb_squeeze": true,
         "bb_width_percentile": 13.3,
         "volume_asymmetry_ratio": 1.1,
@@ -114,14 +114,14 @@
         "max_position_pct": 15
       },
       "recent_news_summary": [
-        "Show GN: ko-pii-guard - 한국어 개인정보를 한 줄로 찾아 가리는 Python 패키지 - GeekNews (Wed, 30 Dec 2026)",
+        "금태섭 “김의겸, 曺탄핵 인용 자신 없어 사퇴…KO패 예상한 듯” - 중앙일보 (Thu, 31 Dec 2026)",
+        "금태섭 \"김의겸, 조희대 탄핵 KO 예상한 듯\" 김근식 \"실언? 발 빼려는 고도의 계산\" - JTBC (Thu, 31 Dec 2026)",
         "금태섭 \"김의겸, 조희대 탄핵 인용 자신없어 사퇴…KO 예상한 듯\" - 뉴스1 (Wed, 30 Dec 2026)",
+        "Show GN: ko-pii-guard - 한국어 개인정보를 한 줄로 찾아 가리는 Python 패키지 - GeekNews (Wed, 30 Dec 2026)",
         "Skydive를 만나보세요 - OpenAI (Mon, 14 Dec 2026)",
-        "2경기 연속 KO패…유튜버 ‘가짜 복서’의 처참한 몰락 - 이데일리 (Sat, 26 Dec 2026)",
-        "LCK 디플러스 기아 관련 공식 입장 - LoL Esports (Tue, 22 Dec 2026)",
-        "\"대화는 자유롭게, 진도는 알아서\"…한국어 가르치는 AI - DongA Science (Wed, 28 Oct 2026)"
+        "2경기 연속 KO패…유튜버 ‘가짜 복서’의 처참한 몰락 - 이데일리 (Sat, 26 Dec 2026)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: KO (KO)\n현재가: 94.11 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 22.5%, 거래량비 1.1x)\n1차 진입: 91.92 | 손절: 80.84 | 목표: 105.71 (손익비 1:1.24)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: KO (KO)\n현재가: 94.11 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 22.4%, 거래량비 1.1x)\n1차 진입: 91.92 | 손절: 80.84 | 목표: 105.71 (손익비 1:1.24)"
     },
     {
       "ticker": "010060.KS",
@@ -137,8 +137,8 @@
       ],
       "overbought_score": "4/4",
       "macro_filter": {
-        "vix": 16.82,
-        "dxy": 106.98,
+        "vix": 18.03,
+        "dxy": 107.13,
         "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -179,19 +179,21 @@
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: OCI홀딩스 (010060.KS)\n현재가: 233500.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 5.1%, 거래량비 1.79x)\n1차 진입: 159433.98 | 손절: 122437.01 | 목표: 248500.0 (손익비 1:2.41)"
     },
     {
-      "ticker": "KRW-CKB",
-      "name": "너보스",
+      "ticker": "KRW-PUMP",
+      "name": "펌프펀",
       "market": "UPBIT",
       "asset_type": "crypto",
-      "current_price": 1.58,
-      "verdict_score": 71,
-      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
-      "buy_reason_short": "200일선 지지 + 단기 과열 해소(RSI 31.9), 손익비 1:2.2",
-      "sell_reasons": [],
-      "overbought_score": "0/4",
+      "current_price": 5.09,
+      "verdict_score": 77,
+      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
+      "buy_reason_short": "200일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +3.1%, 거래량비 1.99x)",
+      "sell_reasons": [
+        "단기 과열 4/4 (RSI 79.5, %B 98.8) → 분할 익절 권장"
+      ],
+      "overbought_score": "4/4",
       "macro_filter": {
-        "vix": 16.82,
-        "dxy": 106.98,
+        "vix": 18.03,
+        "dxy": 107.13,
         "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -201,42 +203,42 @@
       "trend_regime": {
         "above_long_ma": true,
         "long_ma_name": "200일선",
-        "long_ma_value": 1.52,
-        "weekly_20ma_slope": "+5.24%",
+        "long_ma_value": 4.42,
+        "weekly_20ma_slope": "+2.82%",
         "regime": "상승 추세",
-        "rsi_14": 31.9,
-        "bb_pct_b": 17.6,
-        "panic_score": "1/4"
+        "rsi_14": 79.5,
+        "bb_pct_b": 98.8,
+        "panic_score": "0/4"
       },
       "accumulation_evidence": {
-        "score": "1/4",
-        "count": 1,
+        "score": "3/4",
+        "count": 3,
         "obv_divergence": true,
-        "obv_60d_change_pct": 5252.1,
+        "obv_60d_change_pct": 3.1,
         "bb_squeeze": false,
-        "bb_width_percentile": 17.5,
-        "volume_asymmetry_ratio": 1.42,
-        "higher_low_and_ma_converge": false
+        "bb_width_percentile": 81.7,
+        "volume_asymmetry_ratio": 1.99,
+        "higher_low_and_ma_converge": true
       },
       "risk_plan": {
-        "entry_1": 1.51,
-        "entry_2": 1.24,
-        "stop_loss": 0.86,
-        "target_1": 2.94,
-        "rr_ratio_at_entry1": 2.2,
-        "rr_ratio_now": 1.89,
-        "atr_14": 0.15,
+        "entry_1": 2.7,
+        "entry_2": 2.21,
+        "stop_loss": 1.19,
+        "target_1": 6.11,
+        "rr_ratio_at_entry1": 2.26,
+        "rr_ratio_now": 0.26,
+        "atr_14": 0.41,
         "max_position_pct": 8
       },
       "recent_news_summary": [
-        "너보스(CKB) 94.66% 급등…업비트 종목 73% 하락 속 거래대금 몰려 - 코인리더스 (Sun, 06 Dec 2026)",
-        "[위클리 코인] 업비트, 너보스·캣인어독스월드 신규 상장 外 - Daum (Sun, 22 Sep 2024)",
-        "Nervos Network (CKB) 가격, 차트, 시가총액 | 코인마켓캡 - CoinMarketCap (Tue, 19 Nov 2019)",
-        "너보스 1.41원…1.24원에서 두 자릿수 상승 - 잡포스트 (Fri, 04 Dec 2026)",
-        "이캐시(XEC) 36.03% 급등…업비트 304개 중 256개 종목 상승 - 코인리더스 (Sun, 06 Dec 2026)",
-        "썬도그(SUNDOG), 9/10 코인원 원화마켓 상장 - IT타임스 (Tue, 10 Sep 2024)"
+        "머스크 '아들 계정 언팔로우' 소문에 밈코인 MAX 86% 폭락…실체 없는 투기 주의보 - 블록체인투데이 (Fri, 13 Nov 2026)",
+        "PUMP, 한 달 새 67% 급등…1360만달러 규모 토큰 잠금 해제 - 블루밍비트 (Fri, 14 Aug 2026)",
+        "화제의 솔라나 밈코인 펌프펀(PUMP), 업비트 KRW 마켓 상장 - Coinspeaker (Thu, 11 Sep 2025)",
+        "2026년 출시 밈코인 10억 달러 시총 달성 사례 없어, 펌프.fun 토큰 79% 출시 당일 거래 중단 - FinanceFeeds (Wed, 16 Dec 2026)",
+        "Pump.fun (PUMP) 가격, 차트, 시가총액 | 코인마켓캡 - CoinMarketCap (Wed, 14 May 2025)",
+        "[분석] 펌프펀(PUMP), 단기 하락추세선 돌파...전일대비 2.98% ↑ - 엠에스투데이 (Mon, 08 Dec 2025)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 너보스 (KRW-CKB)\n현재가: 1.58 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 1/4 (OBV 5252.1%, 거래량비 1.42x)\n1차 진입: 1.51 | 손절: 0.86 | 목표: 2.94 (손익비 1:2.2)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 펌프펀 (KRW-PUMP)\n현재가: 5.09 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 3.1%, 거래량비 1.99x)\n1차 진입: 2.7 | 손절: 1.19 | 목표: 6.11 (손익비 1:2.26)"
     },
     {
       "ticker": "032640.KS",
@@ -250,8 +252,8 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 16.82,
-        "dxy": 106.98,
+        "vix": 18.03,
+        "dxy": 107.13,
         "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -307,8 +309,8 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 16.82,
-        "dxy": 106.98,
+        "vix": 18.03,
+        "dxy": 107.13,
         "us10y": 5.06,
         "funding_rate_annual": null,
         "exit_warnings": 2,
@@ -386,11 +388,11 @@
       "name": "이더리움",
       "market": "UPBIT",
       "avg_price": 4200000.0,
-      "current_price": 2150000.0,
-      "pnl_pct": -48.81,
+      "current_price": 2197000.0,
+      "pnl_pct": -47.69,
       "sell_reasons": [
-        "200일선 하회 및 주봉 추세 하락(-2.81%) → 비중 축소",
-        "손실 -48.8% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
+        "200일선 하회 및 주봉 추세 하락(-2.73%) → 비중 축소",
+        "손실 -47.7% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
       ],
       "action": "분할 익절 / 비중 축소"
     }
