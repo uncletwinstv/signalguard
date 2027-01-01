@@ -1,12 +1,12 @@
 {
-  "scan_time": "2026-12-31 13:27 UTC",
+  "scan_time": "2027-01-01 00:02 UTC",
   "universe_counts": {
     "SP100": 100,
     "KOSPI": 100,
     "KOSDAQ": 100,
     "UPBIT": 100
   },
-  "analyzed_count": 363,
+  "analyzed_count": 346,
   "top_buy_recommendations": [
     {
       "ticker": "000500.KS",
@@ -20,9 +20,9 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 18.03,
-        "dxy": 107.13,
-        "us10y": 5.06,
+        "vix": 17.69,
+        "dxy": 107.45,
+        "us10y": 5.2,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -64,66 +64,6 @@
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 가온전선 (000500.KS)\n현재가: 232500.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 6.4%, 거래량비 1.05x)\n1차 진입: 210890.62 | 손절: 172578.35 | 목표: 359500.0 (손익비 1:3.88)"
     },
     {
-      "ticker": "KO",
-      "name": "KO",
-      "market": "SP100",
-      "asset_type": "stock",
-      "current_price": 94.11,
-      "verdict_score": 79,
-      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "100일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +22.4%, 거래량비 1.1x)",
-      "sell_reasons": [],
-      "overbought_score": "0/4",
-      "macro_filter": {
-        "vix": 18.03,
-        "dxy": 107.13,
-        "us10y": 5.06,
-        "funding_rate_annual": null,
-        "exit_warnings": 2,
-        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
-        "cash_target_pct": 50
-      },
-      "trend_regime": {
-        "above_long_ma": true,
-        "long_ma_name": "100일선",
-        "long_ma_value": 91.32,
-        "weekly_20ma_slope": "+1.22%",
-        "regime": "상승 추세",
-        "rsi_14": 36.5,
-        "bb_pct_b": 44.7,
-        "panic_score": "0/4"
-      },
-      "accumulation_evidence": {
-        "score": "3/4",
-        "count": 3,
-        "obv_divergence": true,
-        "obv_60d_change_pct": 22.4,
-        "bb_squeeze": true,
-        "bb_width_percentile": 13.3,
-        "volume_asymmetry_ratio": 1.1,
-        "higher_low_and_ma_converge": true
-      },
-      "risk_plan": {
-        "entry_1": 91.92,
-        "entry_2": 82.73,
-        "stop_loss": 80.84,
-        "target_1": 105.71,
-        "rr_ratio_at_entry1": 1.24,
-        "rr_ratio_now": 0.87,
-        "atr_14": 1.26,
-        "max_position_pct": 15
-      },
-      "recent_news_summary": [
-        "금태섭 “김의겸, 曺탄핵 인용 자신 없어 사퇴…KO패 예상한 듯” - 중앙일보 (Thu, 31 Dec 2026)",
-        "금태섭 \"김의겸, 조희대 탄핵 KO 예상한 듯\" 김근식 \"실언? 발 빼려는 고도의 계산\" - JTBC (Thu, 31 Dec 2026)",
-        "금태섭 \"김의겸, 조희대 탄핵 인용 자신없어 사퇴…KO 예상한 듯\" - 뉴스1 (Wed, 30 Dec 2026)",
-        "Show GN: ko-pii-guard - 한국어 개인정보를 한 줄로 찾아 가리는 Python 패키지 - GeekNews (Wed, 30 Dec 2026)",
-        "Skydive를 만나보세요 - OpenAI (Mon, 14 Dec 2026)",
-        "2경기 연속 KO패…유튜버 ‘가짜 복서’의 처참한 몰락 - 이데일리 (Sat, 26 Dec 2026)"
-      ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: KO (KO)\n현재가: 94.11 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 22.4%, 거래량비 1.1x)\n1차 진입: 91.92 | 손절: 80.84 | 목표: 105.71 (손익비 1:1.24)"
-    },
-    {
       "ticker": "010060.KS",
       "name": "OCI홀딩스",
       "market": "KOSPI",
@@ -137,9 +77,9 @@
       ],
       "overbought_score": "4/4",
       "macro_filter": {
-        "vix": 18.03,
-        "dxy": 107.13,
-        "us10y": 5.06,
+        "vix": 17.69,
+        "dxy": 107.45,
+        "us10y": 5.2,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -175,70 +115,10 @@
         "atr_14": 14035.71,
         "max_position_pct": 15
       },
-      "recent_news_summary": [],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: OCI홀딩스 (010060.KS)\n현재가: 233500.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 5.1%, 거래량비 1.79x)\n1차 진입: 159433.98 | 손절: 122437.01 | 목표: 248500.0 (손익비 1:2.41)"
-    },
-    {
-      "ticker": "KRW-PUMP",
-      "name": "펌프펀",
-      "market": "UPBIT",
-      "asset_type": "crypto",
-      "current_price": 5.09,
-      "verdict_score": 77,
-      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "200일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +3.1%, 거래량비 1.99x)",
-      "sell_reasons": [
-        "단기 과열 4/4 (RSI 79.5, %B 98.8) → 분할 익절 권장"
-      ],
-      "overbought_score": "4/4",
-      "macro_filter": {
-        "vix": 18.03,
-        "dxy": 107.13,
-        "us10y": 5.06,
-        "funding_rate_annual": null,
-        "exit_warnings": 2,
-        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
-        "cash_target_pct": 50
-      },
-      "trend_regime": {
-        "above_long_ma": true,
-        "long_ma_name": "200일선",
-        "long_ma_value": 4.42,
-        "weekly_20ma_slope": "+2.82%",
-        "regime": "상승 추세",
-        "rsi_14": 79.5,
-        "bb_pct_b": 98.8,
-        "panic_score": "0/4"
-      },
-      "accumulation_evidence": {
-        "score": "3/4",
-        "count": 3,
-        "obv_divergence": true,
-        "obv_60d_change_pct": 3.1,
-        "bb_squeeze": false,
-        "bb_width_percentile": 81.7,
-        "volume_asymmetry_ratio": 1.99,
-        "higher_low_and_ma_converge": true
-      },
-      "risk_plan": {
-        "entry_1": 2.7,
-        "entry_2": 2.21,
-        "stop_loss": 1.19,
-        "target_1": 6.11,
-        "rr_ratio_at_entry1": 2.26,
-        "rr_ratio_now": 0.26,
-        "atr_14": 0.41,
-        "max_position_pct": 8
-      },
       "recent_news_summary": [
-        "머스크 '아들 계정 언팔로우' 소문에 밈코인 MAX 86% 폭락…실체 없는 투기 주의보 - 블록체인투데이 (Fri, 13 Nov 2026)",
-        "PUMP, 한 달 새 67% 급등…1360만달러 규모 토큰 잠금 해제 - 블루밍비트 (Fri, 14 Aug 2026)",
-        "화제의 솔라나 밈코인 펌프펀(PUMP), 업비트 KRW 마켓 상장 - Coinspeaker (Thu, 11 Sep 2025)",
-        "2026년 출시 밈코인 10억 달러 시총 달성 사례 없어, 펌프.fun 토큰 79% 출시 당일 거래 중단 - FinanceFeeds (Wed, 16 Dec 2026)",
-        "Pump.fun (PUMP) 가격, 차트, 시가총액 | 코인마켓캡 - CoinMarketCap (Wed, 14 May 2025)",
-        "[분석] 펌프펀(PUMP), 단기 하락추세선 돌파...전일대비 2.98% ↑ - 엠에스투데이 (Mon, 08 Dec 2025)"
+        "Chipmakers Brace for Data Center Rules as Democrats Sweep U.S. Congress - Seoul Economic Daily (Wed, 04 Nov 2026)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 펌프펀 (KRW-PUMP)\n현재가: 5.09 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 3.1%, 거래량비 1.99x)\n1차 진입: 2.7 | 손절: 1.19 | 목표: 6.11 (손익비 1:2.26)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: OCI홀딩스 (010060.KS)\n현재가: 233500.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 5.1%, 거래량비 1.79x)\n1차 진입: 159433.98 | 손절: 122437.01 | 목표: 248500.0 (손익비 1:2.41)"
     },
     {
       "ticker": "032640.KS",
@@ -252,9 +132,9 @@
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 18.03,
-        "dxy": 107.13,
-        "us10y": 5.06,
+        "vix": 17.69,
+        "dxy": 107.45,
+        "us10y": 5.2,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -298,20 +178,20 @@
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: LG유플러스 (032640.KS)\n현재가: 14960.0 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 71.0%, 거래량비 0.72x)\n1차 진입: 14186.63 | 손절: 12143.32 | 목표: 16990.0 (손익비 1:1.37)"
     },
     {
-      "ticker": "SPG",
-      "name": "SPG",
+      "ticker": "KO",
+      "name": "KO",
       "market": "SP100",
       "asset_type": "stock",
-      "current_price": 221.99,
+      "current_price": 93.24,
       "verdict_score": 70,
       "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
-      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 36.6), 손익비 1:1.21",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 36.7), 손익비 1:1.26",
       "sell_reasons": [],
       "overbought_score": "0/4",
       "macro_filter": {
-        "vix": 18.03,
-        "dxy": 107.13,
-        "us10y": 5.06,
+        "vix": 17.69,
+        "dxy": 107.45,
+        "us10y": 5.2,
         "funding_rate_annual": null,
         "exit_warnings": 2,
         "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
@@ -320,31 +200,91 @@
       "trend_regime": {
         "above_long_ma": true,
         "long_ma_name": "100일선",
-        "long_ma_value": 214.56,
-        "weekly_20ma_slope": "+0.21%",
+        "long_ma_value": 91.4,
+        "weekly_20ma_slope": "+1.17%",
         "regime": "상승 추세",
-        "rsi_14": 36.6,
-        "bb_pct_b": 31.2,
+        "rsi_14": 36.7,
+        "bb_pct_b": 28.7,
         "panic_score": "0/4"
       },
       "accumulation_evidence": {
         "score": "2/4",
         "count": 2,
         "obv_divergence": true,
-        "obv_60d_change_pct": 8.4,
+        "obv_60d_change_pct": 23.4,
         "bb_squeeze": false,
-        "bb_width_percentile": 30.0,
-        "volume_asymmetry_ratio": 0.81,
+        "bb_width_percentile": 15.8,
+        "volume_asymmetry_ratio": 1.07,
         "higher_low_and_ma_converge": true
       },
       "risk_plan": {
-        "entry_1": 217.48,
-        "entry_2": 195.73,
-        "stop_loss": 190.55,
-        "target_1": 250.1,
+        "entry_1": 91.8,
+        "entry_2": 82.62,
+        "stop_loss": 80.85,
+        "target_1": 105.57,
+        "rr_ratio_at_entry1": 1.26,
+        "rr_ratio_now": 1.0,
+        "atr_14": 1.18,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "금태섭 “김의겸, 조희대 탄핵 KO패 판단 사임, 법조인들 분위기 감지했을 것” - 주간경향 (Thu, 31 Dec 2026)",
+        "금태섭 “김의겸, 曺탄핵 인용 자신 없어 사퇴…KO패 예상한 듯” - 중앙일보 (Thu, 31 Dec 2026)",
+        "금태섭 \"김의겸, 조희대 탄핵 KO 예상한 듯\" 김근식 \"실언? 발 빼려는 고도의 계산\" - JTBC (Thu, 31 Dec 2026)",
+        "Skydive를 만나보세요 - OpenAI (Mon, 14 Dec 2026)",
+        "금태섭 \"김의겸, 조희대 탄핵 인용 자신없어 사퇴…KO 예상한 듯\" - 뉴스1 (Wed, 30 Dec 2026)",
+        "2경기 연속 KO패…유튜버 ‘가짜 복서’의 처참한 몰락 - 이데일리 (Sat, 26 Dec 2026)"
+      ],
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: KO (KO)\n현재가: 93.24 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 23.4%, 거래량비 1.07x)\n1차 진입: 91.8 | 손절: 80.85 | 목표: 105.57 (손익비 1:1.26)"
+    },
+    {
+      "ticker": "SPG",
+      "name": "SPG",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 218.4,
+      "verdict_score": 70,
+      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 36.4), 손익비 1:1.21",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 17.69,
+        "dxy": 107.45,
+        "us10y": 5.2,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 214.59,
+        "weekly_20ma_slope": "+0.13%",
+        "regime": "상승 추세",
+        "rsi_14": 36.4,
+        "bb_pct_b": 11.5,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "2/4",
+        "count": 2,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 9.6,
+        "bb_squeeze": false,
+        "bb_width_percentile": 36.7,
+        "volume_asymmetry_ratio": 0.83,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 216.67,
+        "entry_2": 195.0,
+        "stop_loss": 189.78,
+        "target_1": 249.17,
         "rr_ratio_at_entry1": 1.21,
-        "rr_ratio_now": 0.89,
-        "atr_14": 3.45,
+        "rr_ratio_now": 1.08,
+        "atr_14": 3.48,
         "max_position_pct": 15
       },
       "recent_news_summary": [
@@ -355,7 +295,67 @@
         "로봇 관절 감속기 최강자 SPG에 투자 몰리는 이유 - 연합인포맥스 (Sun, 26 Jul 2026)",
         "[포토] 에스피지, 모터·감속기·드라이버 하나로… ‘SDD’ 로봇 액추에이터 선봬 - FA저널 (Fri, 06 Nov 2026)"
       ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: SPG (SPG)\n현재가: 221.99 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 8.4%, 거래량비 0.81x)\n1차 진입: 217.48 | 손절: 190.55 | 목표: 250.1 (손익비 1:1.21)"
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: SPG (SPG)\n현재가: 218.4 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 9.6%, 거래량비 0.83x)\n1차 진입: 216.67 | 손절: 189.78 | 목표: 249.17 (손익비 1:1.21)"
+    },
+    {
+      "ticker": "KRW-CKB",
+      "name": "너보스",
+      "market": "UPBIT",
+      "asset_type": "crypto",
+      "current_price": 1.66,
+      "verdict_score": 67,
+      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
+      "buy_reason_short": "200일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +5373.2%, 거래량비 2.14x)",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 17.69,
+        "dxy": 107.45,
+        "us10y": 5.2,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "200일선",
+        "long_ma_value": 1.52,
+        "weekly_20ma_slope": "+5.50%",
+        "regime": "상승 추세",
+        "rsi_14": 36.7,
+        "bb_pct_b": 34.3,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "3/4",
+        "count": 3,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 5373.2,
+        "bb_squeeze": true,
+        "bb_width_percentile": 15.0,
+        "volume_asymmetry_ratio": 2.14,
+        "higher_low_and_ma_converge": false
+      },
+      "risk_plan": {
+        "entry_1": 1.53,
+        "entry_2": 1.25,
+        "stop_loss": 0.82,
+        "target_1": 2.94,
+        "rr_ratio_at_entry1": 1.99,
+        "rr_ratio_now": 1.52,
+        "atr_14": 0.17,
+        "max_position_pct": 8
+      },
+      "recent_news_summary": [
+        "너보스(CKB), 노드 보안 패치·결제 출품 239건 타고 13% 급등 - 제민일보 (Thu, 31 Dec 2026)",
+        "너보스(CKB) 94.66% 급등…업비트 종목 73% 하락 속 거래대금 몰려 - 코인리더스 (Sun, 06 Dec 2026)",
+        "[위클리 코인] 업비트, 너보스·캣인어독스월드 신규 상장 外 - Daum (Sun, 22 Sep 2024)",
+        "Nervos Network (CKB) 가격, 차트, 시가총액 | 코인마켓캡 - CoinMarketCap (Tue, 19 Nov 2019)",
+        "너보스 1.41원…1.24원에서 두 자릿수 상승 - 잡포스트 (Fri, 04 Dec 2026)",
+        "이캐시(XEC) 36.03% 급등…업비트 304개 중 256개 종목 상승 - 코인리더스 (Sun, 06 Dec 2026)"
+      ],
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 너보스 (KRW-CKB)\n현재가: 1.66 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 5373.2%, 거래량비 2.14x)\n1차 진입: 1.53 | 손절: 0.82 | 목표: 2.94 (손익비 1:1.99)"
     }
   ],
   "portfolio_sell_alerts": [
@@ -364,10 +364,10 @@
       "name": "알파벳 Class A",
       "market": "SP100",
       "avg_price": 305.0,
-      "current_price": 282.05,
-      "pnl_pct": -7.52,
+      "current_price": 281.25,
+      "pnl_pct": -7.79,
       "sell_reasons": [
-        "100일선 하회 및 주봉 추세 하락(-3.07%) → 비중 축소"
+        "100일선 하회 및 주봉 추세 하락(-3.09%) → 비중 축소"
       ],
       "action": "분할 익절 / 비중 축소"
     },
@@ -388,11 +388,11 @@
       "name": "이더리움",
       "market": "UPBIT",
       "avg_price": 4200000.0,
-      "current_price": 2197000.0,
-      "pnl_pct": -47.69,
+      "current_price": 2163000.0,
+      "pnl_pct": -48.5,
       "sell_reasons": [
-        "200일선 하회 및 주봉 추세 하락(-2.73%) → 비중 축소",
-        "손실 -47.7% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
+        "200일선 하회 및 주봉 추세 하락(-2.79%) → 비중 축소",
+        "손실 -48.5% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
       ],
       "action": "분할 익절 / 비중 축소"
     }
