@@ -1,12 +1,12 @@
 {
-  "scan_time": "2027-01-01 13:26 UTC",
+  "scan_time": "2027-01-02 00:02 UTC",
   "universe_counts": {
     "SP100": 100,
     "KOSPI": 100,
     "KOSDAQ": 100,
     "UPBIT": 100
   },
-  "analyzed_count": 360,
+  "analyzed_count": 346,
   "top_buy_recommendations": [
     {
       "ticker": "000500.KS",
@@ -121,68 +121,6 @@
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: OCI홀딩스 (010060.KS)\n현재가: 233500.0 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 5.1%, 거래량비 1.79x)\n1차 진입: 159433.98 | 손절: 122437.01 | 목표: 248500.0 (손익비 1:2.41)"
     },
     {
-      "ticker": "KRW-PUMP",
-      "name": "펌프펀",
-      "market": "UPBIT",
-      "asset_type": "crypto",
-      "current_price": 5.17,
-      "verdict_score": 77,
-      "auto_horizon_suggestion": "1년 보유 (상승 추세 + 매집 포착)",
-      "buy_reason_short": "200일선 위 상승 추세 + 매집 증거 3/4 충족 (OBV +2.9%, 거래량비 1.9x)",
-      "sell_reasons": [
-        "단기 과열 4/4 (RSI 77.9, %B 96.2) → 분할 익절 권장"
-      ],
-      "overbought_score": "4/4",
-      "macro_filter": {
-        "vix": 17.69,
-        "dxy": 107.44,
-        "us10y": 5.2,
-        "funding_rate_annual": null,
-        "exit_warnings": 2,
-        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
-        "cash_target_pct": 50
-      },
-      "trend_regime": {
-        "above_long_ma": true,
-        "long_ma_name": "200일선",
-        "long_ma_value": 4.43,
-        "weekly_20ma_slope": "+2.90%",
-        "regime": "상승 추세",
-        "rsi_14": 77.9,
-        "bb_pct_b": 96.2,
-        "panic_score": "0/4"
-      },
-      "accumulation_evidence": {
-        "score": "3/4",
-        "count": 3,
-        "obv_divergence": true,
-        "obv_60d_change_pct": 2.9,
-        "bb_squeeze": false,
-        "bb_width_percentile": 83.3,
-        "volume_asymmetry_ratio": 1.9,
-        "higher_low_and_ma_converge": true
-      },
-      "risk_plan": {
-        "entry_1": 2.74,
-        "entry_2": 2.25,
-        "stop_loss": 1.23,
-        "target_1": 6.11,
-        "rr_ratio_at_entry1": 2.23,
-        "rr_ratio_now": 0.24,
-        "atr_14": 0.41,
-        "max_position_pct": 8
-      },
-      "recent_news_summary": [
-        "펌프펀, 3.7억 달러 규모 PUMP 소각... \"유통량 36% 증발\" - 블록체인투데이 (Thu, 30 Apr 2026)",
-        "PUMP, 한 달 새 67% 급등…1360만달러 규모 토큰 잠금 해제 - 블루밍비트 (Fri, 14 Aug 2026)",
-        "화제의 솔라나 밈코인 펌프펀(PUMP), 업비트 KRW 마켓 상장 - Coinspeaker (Thu, 11 Sep 2025)",
-        "Pump.fun (PUMP) 가격, 차트, 시가총액 | 코인마켓캡 - CoinMarketCap (Wed, 14 May 2025)",
-        "인튜이션(TRUST) 31.25% 급등…업비트 원화마켓 88% 종목은 내렸다 - 코인리더스 (Mon, 28 Dec 2026)",
-        "[분석] 펌프펀(PUMP), 단기 하락추세선 돌파...전일대비 2.98% ↑ - 엠에스투데이 (Mon, 08 Dec 2025)"
-      ],
-      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: 펌프펀 (KRW-PUMP)\n현재가: 5.17 | 추천: 1년 보유 (상승 추세 + 매집 포착)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 3/4 (OBV 2.9%, 거래량비 1.9x)\n1차 진입: 2.74 | 손절: 1.23 | 목표: 6.11 (손익비 1:2.23)"
-    },
-    {
       "ticker": "032640.KS",
       "name": "LG유플러스",
       "market": "KOSPI",
@@ -233,7 +171,6 @@
         "max_position_pct": 15
       },
       "recent_news_summary": [
-        "LG유플러스, InvestingPro 적정가치 분석 이후 59% 상승 By Investing.com - Investing.com 한국어 (Wed, 18 Nov 2026)",
         "[테크스냅] SKT, '2026 한국의경영대상' 고객경험 부문 대상 수상 - 연합뉴스 (Tue, 08 Dec 2026)",
         "\"이 와중에 투자하면 돈 번다\"…증권사들 추천받은 주식 By Hankyung - Investing.com 한국어 (Tue, 03 Jan 2023)",
         "[1222브런치] 조승래, 정부 입맛 따라 ICT기업 규제 가능한 괴물법안 만들어냈다 외 경제금융뉴스 By 인포스탁데일리 - Investing.com 한국어 (Thu, 22 Dec 2022)"
@@ -294,9 +231,9 @@
         "금태섭 “김의겸, 조희대 탄핵 KO패 판단 사임, 법조인들 분위기 감지했을 것” - 주간경향 (Thu, 31 Dec 2026)",
         "금태섭 “김의겸, 曺탄핵 인용 자신 없어 사퇴…KO패 예상한 듯” - 중앙일보 (Thu, 31 Dec 2026)",
         "Skydive를 만나보세요 - OpenAI (Mon, 14 Dec 2026)",
+        "LCK 디플러스 기아 관련 공식 입장 - LoL Esports (Tue, 22 Dec 2026)",
         "금태섭 \"김의겸, 조희대 탄핵 인용 자신없어 사퇴…KO 예상한 듯\" - 뉴스1 (Wed, 30 Dec 2026)",
-        "2경기 연속 KO패…유튜버 ‘가짜 복서’의 처참한 몰락 - 이데일리 (Sat, 26 Dec 2026)",
-        "\"대화는 자유롭게, 진도는 알아서\"…한국어 가르치는 AI - DongA Science (Wed, 28 Oct 2026)"
+        "2경기 연속 KO패…유튜버 ‘가짜 복서’의 처참한 몰락 - 이데일리 (Sat, 26 Dec 2026)"
       ],
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: KO (KO)\n현재가: 93.24 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 23.4%, 거래량비 1.07x)\n1차 진입: 91.8 | 손절: 80.85 | 목표: 105.57 (손익비 1:1.26)"
     },
@@ -359,6 +296,66 @@
         "[포토] 에스피지, 모터·감속기·드라이버 하나로… ‘SDD’ 로봇 액추에이터 선봬 - FA저널 (Fri, 06 Nov 2026)"
       ],
       "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: SPG (SPG)\n현재가: 218.4 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 9.6%, 거래량비 0.83x)\n1차 진입: 216.67 | 손절: 189.78 | 목표: 249.17 (손익비 1:1.21)"
+    },
+    {
+      "ticker": "MDLZ",
+      "name": "MDLZ",
+      "market": "SP100",
+      "asset_type": "stock",
+      "current_price": 62.79,
+      "verdict_score": 70,
+      "auto_horizon_suggestion": "1달 보유 (상승장 눌림목 스윙)",
+      "buy_reason_short": "100일선 지지 + 단기 과열 해소(RSI 36.5), 손익비 1:1.18",
+      "sell_reasons": [],
+      "overbought_score": "0/4",
+      "macro_filter": {
+        "vix": 17.69,
+        "dxy": 107.44,
+        "us10y": 5.2,
+        "funding_rate_annual": null,
+        "exit_warnings": 2,
+        "status": "탈출 2/4 경고 · 현금 사수 (물타기 금지)",
+        "cash_target_pct": 50
+      },
+      "trend_regime": {
+        "above_long_ma": true,
+        "long_ma_name": "100일선",
+        "long_ma_value": 62.76,
+        "weekly_20ma_slope": "+0.27%",
+        "regime": "상승 추세",
+        "rsi_14": 36.5,
+        "bb_pct_b": 34.8,
+        "panic_score": "0/4"
+      },
+      "accumulation_evidence": {
+        "score": "2/4",
+        "count": 2,
+        "obv_divergence": true,
+        "obv_60d_change_pct": 2.0,
+        "bb_squeeze": false,
+        "bb_width_percentile": 60.8,
+        "volume_asymmetry_ratio": 0.92,
+        "higher_low_and_ma_converge": true
+      },
+      "risk_plan": {
+        "entry_1": 60.65,
+        "entry_2": 54.59,
+        "stop_loss": 52.97,
+        "target_1": 69.75,
+        "rr_ratio_at_entry1": 1.18,
+        "rr_ratio_now": 0.71,
+        "atr_14": 1.08,
+        "max_position_pct": 15
+      },
+      "recent_news_summary": [
+        "배당주 찾는다면 지금 볼 미국 필수소비재 가치주 3선 - Simply Wall St (Sat, 26 Sep 2026)",
+        "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 개요 - 초이스스탁US (Fri, 30 Apr 2021)",
+        "MDLZ 청산 수준, 청산 수준선, 청산 가격, 청산 분포 - CoinGlass (Fri, 01 Jan 2027)",
+        "몬델레즈 인터내셔널(MDLZ), 긍정적인 판매량 성장 흐름 유지 전망 - 인포스탁데일리 (Fri, 22 Dec 2023)",
+        "[미주탐구] 오레오 파는 몬델리즈(MDLZ.OQ), '과자왕' 되기 위한 전략은? By 인포스탁데일리 - Investing.com 한국어 (Tue, 04 May 2021)",
+        "몬델리즈인터내셔널 MDLZ(MONDELEZ INTERNATIONAL INC) | 배당 - 초이스스탁US (Sat, 01 May 2021)"
+      ],
+      "ai_briefing": "[정량 자동 요약 — Gemini 무료 한도 대기 중]\n종목: MDLZ (MDLZ)\n현재가: 62.79 | 추천: 1달 보유 (상승장 눌림목 스윙)\n거시 상태: 탈출 2/4 경고 · 현금 사수 (물타기 금지)\n매집 점수: 2/4 (OBV 2.0%, 거래량비 0.92x)\n1차 진입: 60.65 | 손절: 52.97 | 목표: 69.75 (손익비 1:1.18)"
     }
   ],
   "portfolio_sell_alerts": [
@@ -391,11 +388,11 @@
       "name": "이더리움",
       "market": "UPBIT",
       "avg_price": 4200000.0,
-      "current_price": 2190000.0,
-      "pnl_pct": -47.86,
+      "current_price": 2099000.0,
+      "pnl_pct": -50.02,
       "sell_reasons": [
-        "200일선 하회 및 주봉 추세 하락(-2.74%) → 비중 축소",
-        "손실 -47.9% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
+        "200일선 하회 및 주봉 추세 하락(-2.9%) → 비중 축소",
+        "손실 -50.0% + 장기 추세 이탈 → 물타기 금지 및 리스크 정리"
       ],
       "action": "분할 익절 / 비중 축소"
     }
